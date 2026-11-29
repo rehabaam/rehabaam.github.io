@@ -6,7 +6,9 @@ The design is laid out like a physics paper. The header is an interactive spacet
 
 - `index.html`: the page content
 - `assets/css/site.css`: styles, with light and dark themes defined as CSS custom properties
-- `assets/js/spacetime.js`: the canvas animation and the theme toggle (no dependencies)
+- `assets/js/spacetime.js`: the header animation and the theme toggle (no dependencies)
+- `assets/js/orrery.js`: §3, an orrery of my public GitHub repos loaded live from the GitHub API and cached in the browser for an hour
+- `assets/data/repos.json`: a snapshot of those repos, shown if the GitHub API is unavailable (for example when its rate limit is hit)
 
 To preview locally:
 
