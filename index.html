@@ -49,10 +49,40 @@
 		</div>
 	</section>
 
-	<section id="results">
+	<section id="results" class="wide">
 		<div class="sec"><span>§3</span> Results</div>
 		<div>
-			<h2>Selected work</h2>
+			<h2>Projects in orbit</h2>
+			<p>My public GitHub repositories, loaded live. Recent work orbits close in; older projects drift outward.</p>
+			<div class="orbit">
+				<figure class="orb">
+					<canvas id="orrery" role="img" aria-label="Orrery of my GitHub repositories. Table 1 below lists the same data."></canvas>
+					<figcaption><strong>Fig. 2.</strong> Distance grows with time since the last push (log scale). Speed follows Kepler's third law, <i>T</i>² ∝ <i>a</i>³. Size is repo size, colour is language, and each star is a moon. <span id="orbStatus" class="orb-status">Loading repositories…</span></figcaption>
+				</figure>
+				<div class="body-card" aria-live="polite">
+					<p class="eyebrow">Selected body</p>
+					<h3 id="dName">–</h3>
+					<p id="dDesc"></p>
+					<dl>
+						<dt>Language</dt><dd><span class="lang"><span class="sw" id="dSw"></span><span id="dLang"></span></span></dd>
+						<dt>Last push</dt><dd id="dPush"></dd>
+						<dt>Orbital period</dt><dd id="dPer"></dd>
+						<dt>Size</dt><dd id="dSize"></dd>
+						<dt>Stars (moons)</dt><dd id="dStars"></dd>
+					</dl>
+					<a id="dLink" href="https://github.com/rehabaam">Open on GitHub →</a>
+				</div>
+			</div>
+
+			<div class="tbl">
+				<table>
+					<caption><strong>Table 1.</strong> Public repositories, most recent first. Select a row to highlight it in Fig. 2.</caption>
+					<thead><tr><th>Project</th><th>Language</th><th>Last push</th><th class="num">Size</th><th class="num">Stars</th></tr></thead>
+					<tbody id="rows"></tbody>
+				</table>
+			</div>
+
+			<h3 class="wip-h">Not yet public</h3>
 			<ol class="results">
 				<li><h3>physics-mcp</h3><span class="lang">Rust · MCP</span>
 					<p>A unit-aware physics library served as an MCP server, so AI agents get dimension-checked answers with CODATA 2022 constants, stated assumptions and validity ranges.</p></li>
@@ -94,5 +124,6 @@
 </footer>
 
 <script src="assets/js/spacetime.js"></script>
+<script src="assets/js/orrery.js"></script>
 </body>
 </html>
