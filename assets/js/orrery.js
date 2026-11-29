@@ -1,4 +1,4 @@
-// Orrery of public GitHub repositories, drawn against a starfield in 2D or 3D.
+// Orrery of public GitHub repositories, drawn against a starfield (sky.js) in 2D or 3D.
 // Data: browser cache (1 h) -> GitHub API -> assets/data/repos.json snapshot.
 // Distance from the centre grows with time since the last push (log scale),
 // speed follows Kepler's third law (T^2 ∝ a^3), size is repo size, colour is language, moons are stars.
@@ -40,31 +40,6 @@
     return `rgb(${c})`;
   };
 
-  // ---- sky: seeded so the constellations stay put between visits --------
-  const rnd = (s => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296)(20261129);
-  const norm = v => { const l = Math.hypot(...v); return v.map(c => c / l); };
-  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  const N = norm([.55, .8, .22]), U = norm(cross(N, [0, 0, 1])), V = cross(N, U); // galactic plane
-  const onSphere = () => { const z = rnd() * 2 - 1, t = rnd() * TAU, r = Math.sqrt(1 - z * z); return [r * Math.cos(t), r * Math.sin(t), z]; };
-  const inBand = spread => {
-    const t = rnd() * TAU, g = (rnd() + rnd() + rnd() - 1.5) * spread;
-    return norm([0, 1, 2].map(j => U[j] * Math.cos(t) + V[j] * Math.sin(t) + N[j] * g));
-  };
-  const TINT = ["#ffffff", "#ffffff", "#dfe8ff", "#c6d6ff", "#fff1d6", "#ffd9ae"];
-  const stars = [];
-  for (let i = 0; i < 3000; i++) {
-    const big = rnd() < .012;
-    stars.push({ v: onSphere(), r: big ? 1.3 + rnd() * 1.3 : .45 + Math.pow(rnd(), 2) * .7, a: big ? .8 + rnd() * .2 : .2 + rnd() * .6,
-      c: TINT[(rnd() * TINT.length) | 0],
-      ph: rnd() * TAU, sp: .6 + rnd() * 2.4 });
-  }
-  const dust = [];
-  for (let i = 0; i < 6000; i++) dust.push({ v: inBand(.14), r: .6 + rnd() * .6, a: .06 + rnd() * .18 });
-  const NEB = ["rgba(110,130,255,", "rgba(170,110,255,", "rgba(255,120,170,", "rgba(80,190,230,", "rgba(140,160,255,"];
-  const nebulae = [];
-  for (let i = 0; i < 14; i++) nebulae.push({ v: i < 11 ? inBand(.07) : onSphere(), r: .14 + rnd() * .24, a: .05 + rnd() * .09,
-    c: NEB[(rnd() * NEB.length) | 0] });
-
   // ---- camera -----------------------------------------------------------
   let cY = 1, sY = 0, cP = 1, sP = 0, cx = 0, cy = 0, Z = 0, persp = 0;
   const rot = (x, y, z) => {
@@ -74,12 +49,6 @@
   const proj = (x, y, z) => {
     const [a, b, d] = rot(x, y, z), f = 1 / (1 - d * persp);
     return [cx + a * f * Z, cy + b * f * Z, f, d];
-  };
-  const skyProj = v => { // gnomonic projection of the far hemisphere
-    const [a, b, d] = rot(v[0], v[1], v[2]);
-    if (d > -.2) return null;
-    const s = -1 / d, S = W * .62;
-    return [W / 2 + a * s * S, W / 2 + b * s * S, s];
   };
 
   // ---- data -------------------------------------------------------------
@@ -128,38 +97,6 @@
     bg.addColorStop(0, "#141c3f"); bg.addColorStop(.5, "#080b1c"); bg.addColorStop(1, "#020308");
   }
 
-  function sky(sec) {
-    ctx.globalCompositeOperation = "lighter";
-    for (const n of nebulae) {
-      const q = skyProj(n.v);
-      if (!q) continue;
-      const r = n.r * W * .62 * Math.min(q[2], 1.6);
-      if (q[0] < -r || q[0] > W + r || q[1] < -r || q[1] > W + r) continue;
-      const g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r);
-      g.addColorStop(0, n.c + n.a + ")"); g.addColorStop(1, n.c + "0)");
-      ctx.fillStyle = g; ctx.fillRect(q[0] - r, q[1] - r, 2 * r, 2 * r);
-    }
-    ctx.fillStyle = "#b9c6ff";
-    for (const s of dust) {
-      const q = skyProj(s.v);
-      if (!q || q[0] < 0 || q[0] > W || q[1] < 0 || q[1] > W) continue;
-      ctx.globalAlpha = s.a; ctx.fillRect(q[0], q[1], s.r, s.r);
-    }
-    for (const s of stars) {
-      const q = skyProj(s.v);
-      if (!q || q[0] < -4 || q[0] > W + 4 || q[1] < -4 || q[1] > W + 4) continue;
-      const a = s.a * (reduce || s.r < .9 ? 1 : .72 + .28 * Math.sin(sec * s.sp + s.ph));
-      ctx.fillStyle = s.c;
-      if (s.r < 1.2) { ctx.globalAlpha = a; ctx.fillRect(q[0], q[1], s.r, s.r); continue; }
-      ctx.globalAlpha = a * .12; ctx.beginPath(); ctx.arc(q[0], q[1], s.r * 2.6, 0, TAU); ctx.fill();
-      ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(q[0], q[1], s.r * .75, 0, TAU); ctx.fill();
-      if (s.r > 2.3) { // diffraction spikes on the brightest few
-        ctx.globalAlpha = a * .35; ctx.fillRect(q[0] - s.r * 4, q[1] - .4, s.r * 8, .8); ctx.fillRect(q[0] - .4, q[1] - s.r * 4, .8, s.r * 8);
-      }
-    }
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
-  }
-
   function path(a, inc, node, m) {
     ctx.beginPath();
     for (let t = 0; t <= 120; t++) {
@@ -198,8 +135,8 @@
     cY = Math.cos(cam.yaw); sY = Math.sin(cam.yaw); cP = Math.cos(p); sP = Math.sin(p);
     cx = W / 2; cy = W / 2 - .13 * m * R; Z = R * (1 - .08 * m); persp = m / 3.2;
 
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, W);
-    sky(sec);
+    if (window.SpaceSky && SpaceSky.active) ctx.clearRect(0, 0, W, W); // the page already shows the sky behind us
+    else { ctx.fillStyle = bg; ctx.fillRect(0, 0, W, W); if (window.SpaceSky) SpaceSky.draw(ctx, W, W, rot, sec, reduce); }
 
     ctx.font = '400 10px "IBM Plex Mono",monospace'; ctx.textAlign = "left";
     for (const [d, label] of [[7, "1 week"], [30, "1 month"], [365, "1 year"], [1826, "5 years"]]) {
