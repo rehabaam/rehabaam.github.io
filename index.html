@@ -10,7 +10,7 @@
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
-	<link rel="stylesheet" href="assets/css/site.css?v=4">
+	<link rel="stylesheet" href="assets/css/site.css?v=5">
 </head>
 <body>
 
@@ -56,8 +56,12 @@
 			<p>My public GitHub repositories, loaded live. Recent work orbits close in; older projects drift outward.</p>
 			<div class="orbit">
 				<figure class="orb">
-					<canvas id="orrery" tabindex="0" role="img" aria-label="Orrery of my GitHub repositories. Use the left and right arrow keys to step through projects."></canvas>
-					<figcaption><strong>Fig. 2.</strong> Distance grows with time since the last push (log scale). Speed follows Kepler's third law, <i>T</i>² ∝ <i>a</i>³. Size is repo size, colour is language, and each star is a moon. <span id="orbStatus" class="orb-status">Loading repositories…</span></figcaption>
+					<div class="orb-stage">
+						<canvas id="orrery" tabindex="0" role="img" aria-label="Orrery of my GitHub repositories against a starfield. Use the left and right arrow keys to step through projects."></canvas>
+						<div class="view-toggle" role="group" aria-label="Orrery view"><button type="button" id="v2d" aria-pressed="false">2D</button><button type="button" id="v3d" aria-pressed="true">3D</button></div>
+						<p class="orb-hint" aria-hidden="true">drag to rotate</p>
+					</div>
+					<figcaption><strong>Fig. 2.</strong> Distance grows with time since the last push (log scale). Speed follows Kepler's third law, <i>T</i>² ∝ <i>a</i>³. Size is repo size, colour is language, and each star is a moon. Switch between a flat 2D chart and a 3D view; in 3D, drag to turn the camera. <span id="orbStatus" class="orb-status">Loading repositories…</span></figcaption>
 				</figure>
 				<div class="body-card" aria-live="polite">
 					<div class="card-head"><p class="eyebrow">Selected body</p><div class="card-nav"><button type="button" id="prev" aria-label="Previous project">‹</button><span id="dIdx" aria-live="off">–</span><button type="button" id="next" aria-label="Next project">›</button></div></div>
@@ -117,7 +121,7 @@
 	</section>
 </footer>
 
-<script src="assets/js/spacetime.js?v=4"></script>
-<script src="assets/js/orrery.js?v=4"></script>
+<script src="assets/js/spacetime.js?v=5"></script>
+<script src="assets/js/orrery.js?v=5"></script>
 </body>
 </html>
