@@ -6,13 +6,14 @@
 	<title>Ahmad Samra</title>
 	<meta name="description" content="Ahmad Samra: physicist by education, programmer by training. Cosmology, quantum gravity, Go, Rust and Python.">
 	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='4' y='26' font-family='Georgia,serif' font-style='italic' font-size='28' fill='%232350c4'%3E%E2%84%92%3C/text%3E%3C/svg%3E">
-	<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+	<script>var t='dark';try{t=localStorage.getItem('theme')||t}catch(e){}document.documentElement.dataset.theme=t</script>
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
-	<link rel="stylesheet" href="assets/css/site.css?v=5">
+	<link rel="stylesheet" href="assets/css/site.css?v=6">
 </head>
 <body>
+<canvas id="sky" aria-hidden="true" hidden></canvas>
 
 <div class="fig">
 	<canvas id="st" aria-label="Interactive grid that bends toward your cursor like spacetime around a mass" role="img"></canvas>
@@ -121,7 +122,8 @@
 	</section>
 </footer>
 
-<script src="assets/js/spacetime.js?v=5"></script>
-<script src="assets/js/orrery.js?v=5"></script>
+<script src="assets/js/sky.js?v=6"></script>
+<script src="assets/js/spacetime.js?v=6"></script>
+<script src="assets/js/orrery.js?v=6"></script>
 </body>
 </html>
