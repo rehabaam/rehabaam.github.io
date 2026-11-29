@@ -41,24 +41,10 @@
     maxL = Math.log(1 + Math.max(...days, 400));
     bodies = list.map((r, i) => ({ r, days: days[i], a: radius(days[i]), phase: (i * 2.39996) % (2 * Math.PI),
       size: 3 + 2.1 * Math.log10(r.size + 1), color: LANG[r.language] || "#8b8fa8", x: 0, y: 0 }));
-    renderTable();
     select(0);
   }
 
-  function renderTable() {
-    const tb = $("rows");
-    tb.textContent = "";
-    bodies.forEach((b, i) => {
-      const tr = document.createElement("tr");
-      tr.dataset.i = i;
-      tr.innerHTML = `<td><button type="button"></button></td><td><span class="lang"><span class="sw"></span><span class="l"></span></span></td><td>${ago(b.r.pushed_at)}</td><td class="num">${kb(b.r.size)}</td><td class="num">${b.r.stargazers_count}</td>`;
-      tr.querySelector("button").textContent = b.r.name;
-      tr.querySelector(".sw").style.background = b.color;
-      tr.querySelector(".l").textContent = b.r.language || "–";
-      tr.addEventListener("click", () => select(i));
-      tb.append(tr);
-    });
-  }
+  const step = d => bodies.length && select((sel + d + bodies.length) % bodies.length);
 
   function select(i) {
     const b = bodies[i];
@@ -74,7 +60,7 @@
     $("dSize").textContent = kb(r.size);
     $("dStars").textContent = r.stargazers_count;
     $("dLink").href = r.html_url;
-    document.querySelectorAll("#rows tr").forEach(tr => tr.setAttribute("aria-selected", tr.dataset.i == i));
+    $("dIdx").textContent = (i + 1) + " / " + bodies.length;
     if (reduce) draw(0);
   }
 
@@ -163,6 +149,12 @@
   cv.addEventListener("pointermove", e => { hover = hit(e); if (reduce) draw(0); });
   cv.addEventListener("pointerleave", () => { hover = -1; if (reduce) draw(0); });
   cv.addEventListener("click", e => { const i = hit(e); if (i >= 0) select(i); });
+  cv.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); step(1); }
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); step(-1); }
+  });
+  $("prev").addEventListener("click", () => step(-1));
+  $("next").addEventListener("click", () => step(1));
   addEventListener("resize", () => { size(); if (reduce) draw(0); });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readCols(); if (reduce) draw(0); });
   new MutationObserver(() => { readCols(); if (reduce) draw(0); })
