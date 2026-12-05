@@ -9,7 +9,8 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const TAU = 2 * Math.PI, ETA = .05, BETA = .9, MAX = 900, RATE = 32; // steps per second
   const X0 = -3.2, X1 = 3.2, Y0 = -2, Y1 = 2, START = [-2.8, 1.3];
-  const C = { gd: "#8fb0ff", mo: "#ff8a65" };
+  const NIGHT = { gd: "#8fb0ff", mo: "#ff8a65" }, DAY = { gd: "#2350c4", mo: "#bf3f27" }, INK = "#142033";
+  const day = () => document.documentElement.dataset.theme === "light"; // light theme: a printed contour map
 
   // loss: a bowl, three wells of different depth, a little ripple
   const WELLS = [[1.6, -0.3, .7, 1.3], [-0.6, 0.35, .38, .4], [-2.0, -0.75, .45, .5]];
@@ -28,7 +29,7 @@
     return [gx, gy];
   };
 
-  let W = 0, H = 0, map = null, runs = [], step = 0, acc = 0, last = 0, visible = false, started = false;
+  let W = 0, H = 0, map = null, mapDay = null, runs = [], step = 0, acc = 0, last = 0, visible = false, started = false;
   const sx = x => (x - X0) / (X1 - X0) * W, sy = y => (Y1 - y) / (Y1 - Y0) * H;
   const wx = px => X0 + px / W * (X1 - X0), wy = py => Y1 - py / H * (Y1 - Y0);
 
@@ -50,6 +51,8 @@
     }
     const off = document.createElement("canvas"); off.width = w; off.height = h;
     const oc = off.getContext("2d"), img = oc.createImageData(w, h), d = img.data, BANDS = 11;
+    const offD = document.createElement("canvas"); offD.width = w; offD.height = h;
+    const ocD = offD.getContext("2d"), imgD = ocD.createImageData(w, h), dD = imgD.data;
     const band = v => Math.floor(Math.pow((v - lo) / (hi - lo), .6) * BANDS);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const k = j * w + i, t = Math.pow((vals[k] - lo) / (hi - lo), .6), b = band(vals[k]);
@@ -57,9 +60,13 @@
       const edge = (i + 1 < w && band(vals[k + 1]) !== b) || (j + 1 < h && band(vals[k + w]) !== b);
       if (edge) { r = 205; g = 215; bl = 255; a = Math.max(a, .2); }
       d[k * 4] = r; d[k * 4 + 1] = g; d[k * 4 + 2] = bl; d[k * 4 + 3] = a * 255;
+      // printed version: white hills, pale blue valleys in steps, ink contours, dense lines in the deepest band
+      const q = 1 - b / BANDS, ink = edge || (b === 0 && (i + j) % 5 === 0);
+      dD[k * 4] = ink ? 20 : 255 - 55 * q; dD[k * 4 + 1] = ink ? 32 : 255 - 41 * q; dD[k * 4 + 2] = ink ? 51 : 255 - 17 * q;
+      dD[k * 4 + 3] = ink ? (edge ? 150 : 70) : 255;
     }
-    oc.putImageData(img, 0, 0);
-    map = off;
+    oc.putImageData(img, 0, 0); ocD.putImageData(imgD, 0, 0);
+    map = off; mapDay = offD;
   }
 
   // ---- particles --------------------------------------------------------
@@ -100,35 +107,38 @@
   }
   function draw() {
     if (!W) return;
-    const space = window.SpaceSky && SpaceSky.active;
+    const space = window.SpaceSky && SpaceSky.active, paper = day(), C = paper ? DAY : NIGHT, fg = paper ? INK : "rgba(255,255,255,.8)";
     ctx.clearRect(0, 0, W, H);
-    if (!space) { // light theme: own night panel, like the orrery
+    if (paper) { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); }
+    else if (!space) { // light theme: own night panel, like the orrery
       const g = ctx.createRadialGradient(W / 2, H * .4, 0, W / 2, H / 2, W * .7);
       g.addColorStop(0, "#141c3f"); g.addColorStop(1, "#04050c");
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     }
-    ctx.imageSmoothingEnabled = true; ctx.drawImage(map, 0, 0, W, H);
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(paper ? mapDay : map, 0, 0, W, H);
     // the global minimum
     const gx = sx(1.63), gy = sy(-0.28);
-    ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1;
+    ctx.strokeStyle = fg; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(gx - 5, gy); ctx.lineTo(gx + 5, gy); ctx.moveTo(gx, gy - 5); ctx.lineTo(gx, gy + 5); ctx.stroke();
-    ctx.font = 'italic 400 15px "STIX Two Text",Georgia,serif'; ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.textAlign = "left";
+    ctx.font = 'italic 400 15px "STIX Two Text",Georgia,serif'; ctx.fillStyle = fg; ctx.textAlign = "left";
     ctx.fillText("θ*", gx + 8, gy - 6);
     for (const r of runs) {
       ctx.strokeStyle = C[r.k]; ctx.lineWidth = 1.6; ctx.globalAlpha = .9;
       ctx.beginPath(); r.path.forEach(([x, y], i) => i ? ctx.lineTo(sx(x), sy(y)) : ctx.moveTo(sx(x), sy(y))); ctx.stroke();
       ctx.globalAlpha = 1;
       const px = sx(r.x), py = sy(r.y);
-      const glow = ctx.createRadialGradient(px, py, 0, px, py, 16);
-      glow.addColorStop(0, C[r.k] + "aa"); glow.addColorStop(1, C[r.k] + "00");
-      ctx.fillStyle = glow; ctx.fillRect(px - 16, py - 16, 32, 32);
+      if (!paper) {
+        const glow = ctx.createRadialGradient(px, py, 0, px, py, 16);
+        glow.addColorStop(0, C[r.k] + "aa"); glow.addColorStop(1, C[r.k] + "00");
+        ctx.fillStyle = glow; ctx.fillRect(px - 16, py - 16, 32, 32);
+      }
       ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(px, py, 3, 0, TAU); ctx.fill();
       ctx.strokeStyle = C[r.k]; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, 5.5, 0, TAU); ctx.stroke();
       if (r.done) { ctx.globalAlpha = .6; ctx.beginPath(); ctx.arc(px, py, 10, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
     }
     if (runs[0]) { // start point
       const [x, y] = runs[0].path[0];
-      ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+      ctx.strokeStyle = fg; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
       ctx.beginPath(); ctx.arc(sx(x), sy(y), 7, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
     }
     ctx.lineWidth = 1;

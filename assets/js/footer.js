@@ -50,3 +50,40 @@
       `<span>Moon tonight: ${name.toLowerCase()}, ${Math.round(lit * 100)}% lit.</span>`;
   }
 })();
+
+// Print: switch to the paper frame, open every note, and restore both afterwards.
+(() => {
+  const root = document.documentElement, fmt = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const pd = document.getElementById("printDate");
+  let before = null, closed = [];
+  addEventListener("beforeprint", () => {
+    if (pd) pd.textContent = "printed " + fmt(new Date());
+    before = root.dataset.theme; root.dataset.theme = "light";
+    closed = [...document.querySelectorAll("details:not([open])")]; closed.forEach(d => d.open = true);
+  });
+  addEventListener("afterprint", () => {
+    if (before) root.dataset.theme = before;
+    closed.forEach(d => d.open = false); closed = [];
+  });
+  const b = document.getElementById("printme");
+  if (b) b.addEventListener("click", () => print());
+})();
+
+// Side notes in the margin: push a note down when it would overlap the one above it.
+(() => {
+  const wide = matchMedia("(min-width:1140px)");
+  function place() {
+    let floor = -1e9;
+    document.querySelectorAll("section:not(.wide) .sn-body").forEach(n => {
+      n.style.transform = "";
+      if (!wide.matches) return;
+      const r = n.getBoundingClientRect();
+      if (!r.height) return;
+      if (r.top < floor) n.style.transform = `translateY(${floor - r.top}px)`;
+      floor = n.getBoundingClientRect().bottom + 10;
+    });
+  }
+  addEventListener("load", place); addEventListener("resize", place); wide.addEventListener("change", place);
+  document.addEventListener("toggle", place, true);
+  if (document.fonts) document.fonts.ready.then(place);
+})();
