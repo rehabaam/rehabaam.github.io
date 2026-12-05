@@ -4,7 +4,7 @@
 // speed follows Kepler's third law (T^2 ∝ a^3), size is repo size, colour is language, moons are stars.
 (() => {
   const USER = "rehabaam";
-  const EXCLUDE = new Set(["rehabaam"]); // profile README repo
+  const EXCLUDE = new Set(["rehabaam", "mta-sts"]); // profile README repo; mail policy hosting
   const CACHE_KEY = "repos-v1", CACHE_MS = 36e5, DAY = 864e5, VIEW_KEY = "orrery-view";
   const LANG = { Go: "#00ADD8", Rust: "#dea584", Python: "#3572A5", "Jupyter Notebook": "#DA5B0B", Java: "#b07219",
     "Objective-C": "#438eff", Shell: "#89e051", CSS: "#663399", HTML: "#e34c26", JavaScript: "#f1e05a", Swift: "#F05138" };
