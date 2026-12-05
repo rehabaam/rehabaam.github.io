@@ -121,8 +121,13 @@ window.SpaceSky = (() => {
   }
 
   const api = { draw, setData, ready: false, active: false, onready: null };
-  if (window.__SKY) setData(window.__SKY);
-  else fetch("assets/data/sky.json").then(r => r.json()).then(setData).catch(() => {});
+  // the star catalogue (28 kB) is only fetched once the dark theme needs it
+  let asked = false;
+  const need = () => {
+    if (asked) return; asked = true;
+    if (window.__SKY) setData(window.__SKY);
+    else fetch("assets/data/sky.json").then(r => r.json()).then(setData).catch(() => {});
+  };
 
   // ---- whole-page backdrop -------------------------------------------
   const cv = document.getElementById("sky");
@@ -158,7 +163,7 @@ window.SpaceSky = (() => {
     }
     const once = () => { if (queued || !api.active) return; queued = true; requestAnimationFrame(ms => { queued = false; frame(ms - t0); }); };
     api.redraw = once;
-    function theme() { api.active = isSpace(); cv.hidden = !api.active; once(); }
+    function theme() { api.active = isSpace(); cv.hidden = !api.active; if (api.active) need(); once(); }
     api.onready = once;
     addEventListener("resize", () => { size(); once(); });
     addEventListener("pointermove", e => { if (e.pointerType === "mouse") { pointer = [e.clientX, e.clientY]; if (reduce) once(); } }, { passive: true });
@@ -172,5 +177,6 @@ window.SpaceSky = (() => {
       requestAnimationFrame(loop);
     })(t0);
   }
+  if (!cv) need();
   return api;
 })();
