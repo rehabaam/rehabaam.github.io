@@ -2,7 +2,8 @@
 // constellation figures and a Milky Way band along the true galactic plane, through any camera
 // rotation. The #sky canvas (if present) uses it as a fixed backdrop for the whole page in the
 // dark "space" theme, pointed at the part of the sky that is overhead for the visitor right now.
-// Star and constellation data: d3-celestial by Olaf Frohn (BSD-3-Clause), in assets/data/sky.json.
+// Star and constellation data: d3-celestial by Olaf Frohn (BSD-3-Clause), in assets/data/sky.json;
+// stars from XHIP (Anderson & Francis 2012, VizieR V/137D), constellation lines from the IAU figures.
 window.SpaceSky = (() => {
   const TAU = 2 * Math.PI, D = Math.PI / 180;
   const vec = (ra, dec) => [Math.cos(dec * D) * Math.cos(ra * D), Math.cos(dec * D) * Math.sin(ra * D), Math.sin(dec * D)];
