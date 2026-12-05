@@ -11,12 +11,39 @@
   const P=[];function seed(){P.length=0;for(let i=0;i<7;i++){const r=60+i*28,a=Math.random()*6.28,v=Math.sqrt(1800/r);
     P.push({x:M.x+r*Math.cos(a),y:M.y+r*Math.sin(a),vx:-v*Math.sin(a),vy:v*Math.cos(a),tr:[]})}}
   function warp(x,y){const dx=M.x-x,dy=M.y-y,r=Math.hypot(dx,dy)+1,k=Math.min(2400/(r+40),r*.55);return[x+dx/r*k,y+dy/r*k]}
+  // Gravitational lensing of the real starfield behind the hero: a point lens, so a source at angle β
+  // appears at θ with β = θ − θE²/θ. Stars near the cursor smear into arcs; one right behind it becomes an Einstein ring.
+  const sky=document.getElementById('sky'),buf=document.createElement('canvas'),bctx=buf.getContext('2d');
+  const RE=36,RL=RE*3.6,RS=8;let img=null;
+  function lens(){
+    if(!sky||sky.hidden||!(window.SpaceSky&&SpaceSky.active))return false;
+    const b=cv.getBoundingClientRect(),ps=sky.width/innerWidth,vx=b.left+M.x,vy=b.top+M.y;
+    if(vy+RL<0||vy-RL>innerHeight)return false;
+    const n=Math.ceil(RL*2*ps),h=n/2,x0=Math.round(vx*ps-h),y0=Math.round(vy*ps-h);
+    const src=sky.getContext('2d',{willReadFrequently:true}).getImageData(x0,y0,n,n).data;
+    if(!img||img.width!==n){buf.width=buf.height=n;img=bctx.createImageData(n,n)}
+    const out=img.data,re2=(RE*ps)**2,rl=RL*ps,rs=RS*ps,fade0=rl*.65;
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+      const dx=i-h,dy=j-h,r2=dx*dx+dy*dy,o=(j*n+i)*4;
+      if(r2>rl*rl){out[o+3]=0;continue}
+      const r=Math.sqrt(r2);
+      if(r<rs){out[o]=out[o+1]=out[o+2]=0;out[o+3]=255;continue}
+      const w=r>fade0?1-(r-fade0)/(rl-fade0):1,f=1-re2/r2*w*w*(3-2*w);
+      const si=Math.round(h+dx*f),sj=Math.round(h+dy*f);
+      if(si<0||sj<0||si>=n||sj>=n){out[o]=out[o+1]=out[o+2]=0;out[o+3]=255;continue}
+      const q=(sj*n+si)*4;out[o]=src[q];out[o+1]=src[q+1];out[o+2]=src[q+2];out[o+3]=255}
+    bctx.putImageData(img,0,0);
+    ctx.drawImage(buf,M.x-RL,M.y-RL,RL*2,RL*2);
+    // photon ring
+    const g=ctx.createRadialGradient(M.x,M.y,RS*.8,M.x,M.y,RS*2.2);g.addColorStop(0,'rgba(255,220,170,.0)');g.addColorStop(.35,'rgba(255,214,160,.55)');g.addColorStop(1,'rgba(255,190,130,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(M.x,M.y,RS*2.2,0,6.28);ctx.fill();
+    return true}
   function draw(){
-    ctx.clearRect(0,0,W,H);const g=34;ctx.lineWidth=1;ctx.strokeStyle=col.grid;
+    ctx.clearRect(0,0,W,H);const lensed=lens();const g=34;ctx.lineWidth=1;ctx.strokeStyle=col.grid;
     for(let y=-g;y<=H+g;y+=g){ctx.beginPath();for(let x=-g;x<=W+g;x+=8){const[p,q]=warp(x,y);x===-g?ctx.moveTo(p,q):ctx.lineTo(p,q)}ctx.stroke()}
     for(let x=-g;x<=W+g;x+=g){ctx.beginPath();for(let y=-g;y<=H+g;y+=8){const[p,q]=warp(x,y);y===-g?ctx.moveTo(p,q):ctx.lineTo(p,q)}ctx.stroke()}
     // horizon + photon sphere
-    ctx.fillStyle=col.blue;ctx.beginPath();ctx.arc(M.x,M.y,5,0,6.28);ctx.fill();
+    if(!lensed){ctx.fillStyle=col.blue;ctx.beginPath();ctx.arc(M.x,M.y,5,0,6.28);ctx.fill()}
     ctx.setLineDash([3,4]);ctx.strokeStyle=col.muted;ctx.beginPath();ctx.arc(M.x,M.y,22,0,6.28);ctx.stroke();ctx.setLineDash([]);
     ctx.font='500 11px "IBM Plex Mono",monospace';ctx.fillStyle=col.muted;ctx.fillText('r = 3GM/c²',M.x+26,M.y-24);
     for(const p of P){if(p.tr.length<2)continue;ctx.strokeStyle=col.red;ctx.globalAlpha=.75;ctx.beginPath();ctx.moveTo(p.tr[0][0],p.tr[0][1]);

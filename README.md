@@ -6,11 +6,17 @@ The design is laid out like a physics paper. The header is an interactive spacet
 
 - `index.html`: the page content
 - `assets/css/site.css`: styles, with light (paper) and dark (space, the default) themes defined as CSS custom properties
-- `assets/js/sky.js`: the seeded starfield, drawn behind the whole page in the space theme and inside the orrery in the light theme
-- `assets/js/spacetime.js`: the header animation and the theme toggle (no dependencies)
+- `assets/js/sky.js`: the night sky behind the whole page in the space theme (and inside the orrery in the light theme): the real stars and constellations overhead now, turning with the time and tilting as you scroll; hovering names a constellation
+- `assets/js/spacetime.js`: the header animation (the cursor is a point mass that lenses the stars behind it) and the theme toggle
 - `assets/js/gd.js`: §4 Fig. 3, gradient descent and momentum racing down a loss surface
+- `assets/js/covid.js`: §5, my DataScientest project on Covid-19 chest X-rays: Fig. 4 compares every model from the notebooks, Fig. 5 shows what the best model's results mean at a chosen prevalence
+- `assets/js/units.js`: the dimension-checked calculator in §2
+- `assets/js/footer.js`: the footer's cycling physical constants, light-travel time and Moon phase
 - `assets/js/orrery.js`: §3, an orrery of my public GitHub repos loaded live from the GitHub API and cached in the browser for an hour
 - `assets/data/repos.json`: a snapshot of those repos, shown if the GitHub API is unavailable (for example when its rate limit is hit)
+- `assets/data/sky.json`: 2,309 stars to magnitude 5.3 and 88 constellation figures, compacted from [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn (BSD-3-Clause, see `assets/data/LICENSE-d3-celestial.txt`)
+
+The §6 notes use [KaTeX](https://katex.org) from jsDelivr for the equations.
 
 To preview locally:
 

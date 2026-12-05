@@ -1,0 +1,52 @@
+// Footer details: a constant that changes on click, how far light went while the page loaded,
+// and tonight's Moon phase.
+(() => {
+  const $ = id => document.getElementById(id);
+
+  // CODATA 2022 values (exact where the SI defines them)
+  const K = [
+    ["ℏ", "1.054 571 817… × 10⁻³⁴ J·s", "reduced Planck constant"],
+    ["c", "299 792 458 m·s⁻¹", "speed of light, exact"],
+    ["G", "6.674 30(15) × 10⁻¹¹ m³·kg⁻¹·s⁻²", "Newtonian constant of gravitation"],
+    ["k<sub>B</sub>", "1.380 649 × 10⁻²³ J·K⁻¹", "Boltzmann constant, exact"],
+    ["α⁻¹", "137.035 999 177(21)", "inverse fine-structure constant"],
+    ["e", "1.602 176 634 × 10⁻¹⁹ C", "elementary charge, exact"],
+    ["m<sub>e</sub>", "9.109 383 7139(28) × 10⁻³¹ kg", "electron mass"],
+  ];
+  const btn = $("konst");
+  if (btn) {
+    let i = 0;
+    btn.addEventListener("click", () => {
+      i = (i + 1) % K.length;
+      const [sym, val, name] = K[i];
+      btn.innerHTML = `<i>${sym}</i> = ${val}`;
+      btn.title = name + " · click for another";
+    });
+  }
+
+  // light travel during the page load
+  const light = $("light");
+  if (light) addEventListener("load", () => setTimeout(() => {
+    const nav = performance.getEntriesByType("navigation")[0];
+    const ms = Math.max(1, Math.round(nav ? nav.loadEventStart || nav.duration : performance.now()));
+    const km = ms / 1000 * 299792.458, laps = km / 40075;
+    light.textContent = `This page loaded in ${ms.toLocaleString("en")} ms. Light covers ${Math.round(km).toLocaleString("en")} km in that time: ` +
+      (laps >= 1 ? `${laps.toFixed(1)} times around the Earth.` : `${Math.round(laps * 100)}% of the way around the Earth.`);
+  }, 0));
+
+  // Moon phase from the mean synodic month (good to within about a day)
+  const moon = $("moon");
+  if (moon) {
+    const P = 29.530588853, NEW = Date.UTC(2000, 0, 6, 18, 14);
+    const age = (((Date.now() - NEW) / 864e5) % P + P) % P, f = age / P;
+    const lit = (1 - Math.cos(2 * Math.PI * f)) / 2;
+    const names = ["New Moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full Moon", "Waning gibbous", "Last quarter", "Waning crescent"];
+    const name = names[Math.round(f * 8) % 8];
+    // terminator: an ellipse whose half-width is |cos| of the phase angle
+    const r = 9, k = Math.cos(2 * Math.PI * f) * r, waxing = f < .5;
+    const outer = waxing ? 1 : 0, inner = (f < .25 || f > .75) ? (waxing ? 0 : 1) : (waxing ? 1 : 0);
+    const d = `M10 1 A${r} ${r} 0 0 ${outer} 10 19 A${Math.abs(k).toFixed(2)} ${r} 0 0 ${inner} 10 1Z`;
+    moon.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" class="moon-dark"/><path d="${d}" class="moon-lit"/></svg>` +
+      `<span>Moon tonight: ${name.toLowerCase()}, ${Math.round(lit * 100)}% lit.</span>`;
+  }
+})();
