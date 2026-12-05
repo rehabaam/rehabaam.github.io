@@ -10,7 +10,8 @@
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
-	<link rel="stylesheet" href="assets/css/site.css?v=8">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+	<link rel="stylesheet" href="assets/css/site.css?v=9">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true" hidden></canvas>
@@ -18,7 +19,7 @@
 <div class="fig">
 	<canvas id="st" aria-label="Interactive grid that bends toward your cursor like spacetime around a mass" role="img"></canvas>
 	<button class="frame" id="frame" type="button">⇄ change reference frame</button>
-	<p class="caption"><strong>Fig. 1.</strong> Your cursor is a point mass. The grid bends toward it and test particles fall along curved paths. Schwarzschild-flavoured, not to scale.</p>
+	<p class="caption"><strong>Fig. 1.</strong> Your cursor is a point mass. The grid bends toward it, test particles fall along curved paths, and in the dark theme the starlight behind it is lensed into arcs and rings. Schwarzschild-flavoured, not to scale.</p>
 	<header class="hero">
 		<p class="prompt"><b>$</b> whoami</p>
 		<h1>Ahmad Samra<sub>(physicist, programmer)</sub></h1>
@@ -48,6 +49,14 @@
 				<li><code><a href="https://www.python.org">Python</a></code>Notebooks, Kaggle solvers and quick numerical experiments.</li>
 				<li><code><a href="#methods">data</a></code>Machine learning and statistics, from a notebook to a model. Certified Data Scientist, 2025.</li>
 			</ul>
+			<div class="calc">
+				<label for="uIn">Dimensional analysis, live</label>
+				<input id="uIn" type="text" value="sqrt(ħ c / G)" autocomplete="off" autocapitalize="off" spellcheck="false">
+				<p class="calc-out" id="uOut" aria-live="polite"></p>
+				<p class="calc-err" id="uErr" role="alert"></p>
+				<div class="chips"><button type="button" data-u="sqrt(ħ c / G)">Planck mass</button><button type="button" data-u="9.81 m/s^2 * 3 s">falling for 3 s</button><button type="button" data-u="1 ly in km">a light year in km</button><button type="button" data-u="G * 5.97e24 kg / (6371 km)^2">gravity at Earth's surface</button><button type="button" data-u="h c / (500 nm) in eV">green photon energy</button><button type="button" data-u="1 m + 1 s">metres plus seconds</button></div>
+				<p class="calc-note">Units: m, km, au, ly, pc, kg, g, s, min, hr, day, yr, N, J, W, Pa, eV, C, V, K, mol. Constants: c, G, h, ħ, kB, e, me, mp, NA, g0. Add “in km” (or any unit) to convert.</p>
+			</div>
 		</div>
 	</section>
 
@@ -124,8 +133,93 @@
 		</div>
 	</section>
 
+	<section id="project" class="wide">
+		<div class="sec"><span>§5</span> Project</div>
+		<div>
+			<h2>Reading Covid-19 in chest X-rays</h2>
+			<p>My DataScientest project: can a model tell Covid-19 from other lung conditions on a chest X-ray, for clinics where a lab test is not available? I worked with the 21,165 X-rays of the <a href="https://www.kaggle.com/datasets/tawsifurrahman/covid19-radiography-database">COVID-19 Radiography Database</a>, tracked every run in MLflow and wrote the report as a Streamlit app. <a href="https://github.com/rehabaam/ds_covid19_project">Code and notebooks on GitHub →</a></p>
+			<ol class="pipe">
+				<li><b>21,165</b> X-rays in four classes: 10,192 normal, 6,012 lung opacity, 3,616 COVID, 1,345 viral pneumonia</li>
+				<li><b>Clean</b> 103 duplicate images found and handled; flips, rotations and low contrast noted</li>
+				<li><b>Segment</b> lung masks applied, so models see only the lungs</li>
+				<li><b>Describe</b> 14 texture features per image (GLCM: contrast, homogeneity, energy, entropy …)</li>
+				<li><b>Model</b> five classical models on the features, then a CNN and transfer learning on the images</li>
+			</ol>
+			<div class="exp exp-2">
+				<figure class="exp-fig">
+					<div id="models" class="models" role="group" aria-label="Test accuracy of every model on three set-ups"></div>
+					<div class="m-key"><span><i class="s-bin"></i>COVID or not, full image</span><span><i class="s-full"></i>4 classes, full image</span><span><i class="s-mask"></i>4 classes, lungs only</span></div>
+					<figcaption><strong>Fig. 4.</strong> Test accuracy of every model in the notebooks. Texture features take the classical models to about 76% on four classes; a CNN trained on the segmented lungs reaches 92%. Select a dot for details.</figcaption>
+				</figure>
+				<div class="body-card cosmo-card">
+					<p class="eyebrow">Selected model</p>
+					<h3 id="mName"></h3>
+					<p id="mKind"></p>
+					<dl>
+						<dt>Test accuracy</dt><dd id="mAcc"></dd>
+						<dt>Macro F1</dt><dd id="mF1"></dd>
+						<dt>Source</dt><dd id="mNb"></dd>
+					</dl>
+					<p class="bars-h">Recall by class</p>
+					<div id="mRec" class="recall"></div>
+				</div>
+			</div>
+			<div class="exp exp-2">
+				<figure class="exp-fig">
+					<div class="bgrid" id="bgrid" role="img" aria-label="1,000 patients, coloured by test outcome"></div>
+					<div class="m-key"><span><i class="tp"></i>Covid, flagged (<b id="b_tp"></b>)</span><span><i class="fn"></i>Covid, missed (<b id="b_fn"></b>)</span><span><i class="fp"></i>false alarm (<b id="b_fp"></b>)</span><span><i class="tn"></i>healthy, cleared (<b id="b_tn"></b>)</span></div>
+					<figcaption><strong>Fig. 5.</strong> 1,000 patients screened by the best model, the lungs-only CNN, treating COVID against everything else. It finds 86% of Covid cases and clears <span id="b_spec"></span> of the rest. How much a positive result means depends on how common the disease is among the people tested.</figcaption>
+				</figure>
+				<div class="body-card cosmo-card">
+					<p class="eyebrow">Base rates</p>
+					<label class="slider" for="b_prev"><span>Share of patients with Covid-19</span><b id="b_prevv"></b></label>
+					<input type="range" id="b_prev" min="1" max="50" step="1" value="5">
+					<dl>
+						<dt>A flag is right</dt><dd id="b_ppv"></dd>
+					</dl>
+					<p id="b_say" class="fate"></p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section id="notes">
+		<div class="sec"><span>§6</span> Notes</div>
+		<div>
+			<h2>Notes</h2>
+			<p>Short write-ups behind the figures above.</p>
+			<details class="note" open>
+				<summary><span class="note-meta">5 December 2026 · 4 min read · Fig. 5</span><h3>A test that is 98% specific and wrong a third of the time</h3></summary>
+				<p>The lungs-only CNN in §5 finds 86% of Covid cases (its sensitivity) and clears 97.8% of everyone else (its specificity). Both sound excellent. Yet in Fig. 5, at a prevalence of 5%, a third of the people it flags are healthy. Bayes' theorem says why. The share of flags that are right, the positive predictive value, is</p>
+				<p class="math">$$\text{PPV} = \frac{\text{sens}\cdot p}{\text{sens}\cdot p + (1-\text{spec})(1-p)},$$</p>
+				<p>where <i>p</i> is the prevalence. It reads more easily in odds. Bayes' rule multiplies the odds before the test by the likelihood ratio of a positive result:</p>
+				<p class="math">$$\underbrace{\frac{P(\text{covid}\mid +)}{P(\text{healthy}\mid +)}}_{\text{after}} = \underbrace{\frac{p}{1-p}}_{\text{before}} \times \underbrace{\frac{\text{sens}}{1-\text{spec}}}_{\approx\,40}.$$</p>
+				<p>A positive flag makes Covid 40 times more likely than it was. At 5% the odds before are 1 to 19, so after the flag they are about 2 to 1: right 68% of the time. At 1% the odds are 1 to 99 before and 0.4 to 1 after, so 29%. A flag only becomes a coin toss when the prevalence drops to 1/41, about 2.4%.</p>
+				<p>The test set hides this. It was balanced, one image in four from each class, so COVID-against-the-rest sits at <i>p</i> = 25%: odds of 1 to 3 become 13 to 1, which is exactly the 93% precision in the notebook's report. A precision figure is only meaningful together with the prevalence it was measured at.</p>
+			</details>
+			<details class="note">
+				<summary><span class="note-meta">5 December 2026 · 3 min read · Fig. 4</span><h3>Two ways a model can fool its own report</h3></summary>
+				<p>Building Fig. 4 meant reading every score in my notebooks again, and two kinds of numbers did not add up.</p>
+				<p><b>Predictions paired with the wrong labels.</b> In two of the deep-learning notebooks, Keras reports a test accuracy of 87.5% and 89.7%, while the per-class report on the same test set comes out near chance, with a confusion matrix that looks random. The usual cause is a data generator with <code>shuffle=True</code>: <code>model.predict</code> walks through the images in a shuffled order, the labels are read in file order, and the two lists no longer line up. A model that was never good would show low accuracy in both places. Here only the report is low, which points at the bookkeeping rather than the model. The fix is <code>shuffle=False</code> for evaluation, or collecting labels and predictions in the same loop. Fig. 4 shows only the accuracy for those runs until they are re-run.</p>
+				<p><b>Copies on both sides of the split.</b> If images are augmented (flipped, rotated, re-contrasted) before the data are split into training and validation, a flipped copy of a validation image can sit in the training set. The model is then partly tested on pictures it has already seen, and the validation score is too high. The safe order is to split first, by original image, and augment only the training set. My notebooks augment in step 1.3 and split in 1.4, so this is the next thing I am checking.</p>
+				<p>Physicists have a name for the cure: blind analysis. Fix the method before you look at the number you hope for, and keep the data you will judge it on out of reach until then.</p>
+			</details>
+			<details class="note">
+				<summary><span class="note-meta">5 December 2026 · 4 min read · Fig. 3</span><h3>Why momentum works</h3></summary>
+				<p>Gradient descent with momentum is a physical system in disguise. Take a particle of mass <i>m</i> in the potential <i>L</i>(θ), slowed by friction γ:</p>
+				<p class="math">$$m\,\ddot\theta + \gamma\,\dot\theta = -\nabla L(\theta).$$</p>
+				<p>Step it forward with a time step Δ<i>t</i> and call the distance moved in one step <i>v</i>:</p>
+				<p class="math">$$v_{t+1} = \underbrace{\Big(1-\frac{\gamma\,\Delta t}{m}\Big)}_{\beta}\,v_t \;-\; \underbrace{\frac{\Delta t^2}{m}}_{\eta}\,\nabla L(\theta_t), \qquad \theta_{t+1} = \theta_t + v_{t+1}.$$</p>
+				<p>That is equation (4.1): β is the share of speed that survives a step and η is the step size. On a long, gentle slope the gradient hardly changes, so the velocity grows to its terminal value</p>
+				<p class="math">$$v_\infty = -\frac{\eta}{1-\beta}\,\nabla L,$$</p>
+				<p>ten times the plain step when β = 0.9, and flat stretches are crossed quickly. In a narrow valley the gradient changes sign from step to step, the kicks cancel, and the zig-zag is damped. On a quadratic bowl with condition number κ, well-chosen η and β cut the number of steps from about κ to about √κ (Polyak, 1964).</p>
+				<p>It is also why the orange particle in Fig. 3 rolls through the shallow dip that traps the blue one: it arrives with kinetic energy to spare.</p>
+			</details>
+		</div>
+	</section>
+
 	<section id="now">
-		<div class="sec"><span>§5</span> Present state</div>
+		<div class="sec"><span>§7</span> Present state</div>
 		<div>
 			<h2>Now</h2>
 <pre class="now"><span class="k">let</span> now = State {
@@ -141,7 +235,7 @@
 
 <footer>
 	<section>
-		<div class="sec"><span>§6</span> References</div>
+		<div class="sec"><span>§8</span> References</div>
 		<div>
 			<ol class="refs">
 				<li><span class="i">[1]</span><a href="https://github.com/rehabaam">GitHub: github.com/rehabaam</a></li>
@@ -150,14 +244,22 @@
 				<li><span class="i">[4]</span><a href="mailto:ahmad.samra@rehabaam.net">Email: ahmad.samra@rehabaam.net</a></li>
 				<li><span class="i">[5]</span><span>Data Scientist certificate, DataScientest (2025), No. ed48923d-ec33-49b2-a46f-917e5461eb5a</span></li>
 			</ol>
-			<p class="fine">© Ahmad Samra · ℏ = 1.054 571 817 × 10⁻³⁴ J·s</p>
+			<p class="fine">© Ahmad Samra · <button type="button" id="konst" class="konst" title="reduced Planck constant · click for another"><i>ℏ</i> = 1.054 571 817… × 10⁻³⁴ J·s</button></p>
+				<p class="fine moon" id="moon"></p>
+				<p class="fine" id="light"></p>
+				<p class="fine">In the dark theme the sky behind this page is the real one overhead now, give or take your latitude. Hover to name a constellation. Stars and constellations: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a> by Olaf Frohn (BSD-3-Clause).</p>
 		</div>
 	</section>
 </footer>
 
-<script src="assets/js/sky.js?v=7"></script>
-<script src="assets/js/spacetime.js?v=7"></script>
-<script src="assets/js/orrery.js?v=7"></script>
-<script src="assets/js/gd.js?v=7"></script>
+<script src="assets/js/sky.js?v=9"></script>
+<script src="assets/js/spacetime.js?v=9"></script>
+<script src="assets/js/orrery.js?v=9"></script>
+<script src="assets/js/gd.js?v=9"></script>
+<script src="assets/js/units.js?v=9"></script>
+<script src="assets/js/covid.js?v=9"></script>
+<script src="assets/js/footer.js?v=9"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.getElementById('notes'),{delimiters:[{left:'$$',right:'$$',display:true}]})"></script>
 </body>
 </html>
