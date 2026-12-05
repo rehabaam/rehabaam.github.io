@@ -4,13 +4,13 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>Ahmad Samra</title>
-	<meta name="description" content="Ahmad Samra: physicist by education, programmer by training. Cosmology, quantum gravity, Go, Rust and Python.">
+	<meta name="description" content="Ahmad Samra: physicist by education, programmer by training. Cosmology, quantum gravity, data science, Go, Rust and Python.">
 	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='4' y='26' font-family='Georgia,serif' font-style='italic' font-size='28' fill='%232350c4'%3E%E2%84%92%3C/text%3E%3C/svg%3E">
 	<script>var t='dark';try{t=localStorage.getItem('theme')||t}catch(e){}document.documentElement.dataset.theme=t</script>
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
-	<link rel="stylesheet" href="assets/css/site.css?v=6">
+	<link rel="stylesheet" href="assets/css/site.css?v=7">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true" hidden></canvas>
@@ -32,8 +32,8 @@
 		<div class="sec"><span>§1</span> Abstract</div>
 		<div>
 			<h2>Physicist by education, programmer by training.</h2>
-			<p>I am interested in theoretical cosmology and quantum gravity. I spent a long time working with telecom technologies and cloud services, and I now work as a product owner at Vaisala.</p>
-			<p class="kw"><b>Keywords:</b> cosmology · quantum gravity · dimensional analysis · weather forecasting · telecom · cloud · product ownership</p>
+			<p>I am interested in theoretical cosmology and quantum gravity. I spent a long time working with telecom technologies and cloud services, and I now work as a product owner at Vaisala. In 2025 I qualified as a Data Scientist.</p>
+			<p class="kw"><b>Keywords:</b> cosmology · quantum gravity · dimensional analysis · weather forecasting · machine learning · data science · telecom · cloud · product ownership</p>
 		</div>
 	</section>
 
@@ -41,11 +41,12 @@
 		<div class="sec"><span>§2</span> Formalism</div>
 		<div>
 			<h2>The Lagrangian of my stack</h2>
-			<div class="eq"><span>ℒ = ℒ<sub>Go</sub> + ℒ<sub>Rust</sub> + ℒ<sub>Python</sub></span><span class="n">(2.1)</span></div>
+			<div class="eq"><span>ℒ = ℒ<sub>Go</sub> + ℒ<sub>Rust</sub> + ℒ<sub>Python</sub> + ℒ<sub>data</sub></span><span class="n">(2.1)</span></div>
 			<ul class="terms">
 				<li><code><a href="https://go.dev">Go</a></code>Services and backends: weather data pipelines, APIs, things that should just keep running.</li>
 				<li><code><a href="https://www.rust-lang.org">Rust</a></code>Where correctness matters: a unit-aware physics library with dimension checking at its core.</li>
 				<li><code><a href="https://www.python.org">Python</a></code>Notebooks, Kaggle solvers and quick numerical experiments.</li>
+				<li><code><a href="#methods">data</a></code>Machine learning and statistics, from a notebook to a model. Certified Data Scientist, 2025.</li>
 			</ul>
 		</div>
 	</section>
@@ -93,15 +94,47 @@
 		</div>
 	</section>
 
+	<section id="methods" class="wide">
+		<div class="sec"><span>§4</span> Methods</div>
+		<div>
+			<h2>Learning as motion in a potential</h2>
+			<p>Training a model means finding the lowest point of a loss surface <i>L</i>(θ). Plain gradient descent walks downhill and settles in the first dip it meets. Add momentum and the parameters move like a heavy particle with friction: they carry speed through small dips and often reach a deeper minimum.</p>
+			<div class="eq"><span>v ← βv − η∇<i>L</i>(θ), &nbsp; θ ← θ + v</span><span class="n">(4.1)</span></div>
+			<div class="gd">
+				<figure class="gd-fig">
+					<div class="gd-stage"><canvas id="gd" role="img" aria-label="Loss surface with two particles rolling downhill. Plain gradient descent stops in a shallow dip; the one with momentum reaches the deepest minimum."></canvas></div>
+					<div class="gd-bar">
+						<p class="gd-read" aria-live="polite"><span><i class="dot gd-c"></i>gradient descent <b>L = <span id="gdLg">–</span></b></span><span><i class="dot mo-c"></i>momentum <b>L = <span id="gdLm">–</span></b></span><span>step <b id="gdN">0</b></span></p>
+						<div class="gd-btns"><button type="button" id="gdReplay">Replay</button><button type="button" id="gdRandom">Random start</button></div>
+					</div>
+					<figcaption><strong>Fig. 3.</strong> Click the map to drop two particles at the same point. Blue is plain gradient descent, orange adds momentum (β = 0.9); both take the same step size, η = 0.05. Brighter means lower loss, and θ* marks the global minimum.</figcaption>
+				</figure>
+				<aside class="cert" aria-labelledby="certT">
+					<svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="sealPath" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0"/></defs><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="30"/><text><textPath href="#sealPath">CERTIFIED · DATA SCIENTIST · 2025 ·</textPath></text><text x="50" y="57" text-anchor="middle" class="seal-mid">ℒ</text></svg>
+					<p class="eyebrow">Certificate</p>
+					<h3 id="certT">Data Scientist</h3>
+					<dl>
+						<dt>Issued by</dt><dd>DataScientest</dd>
+						<dt>Place</dt><dd>Paris – La Défense</dd>
+						<dt>Date</dt><dd>10 July 2025</dd>
+						<dt>No.</dt><dd class="mono" title="ed48923d-ec33-49b2-a46f-917e5461eb5a">ed48923d…eb5a</dd>
+					</dl>
+					<a href="https://files.datascientest.com/diploma/ed48923d-ec33-49b2-a46f-917e5461eb5a.pdf">View certificate →</a>
+				</aside>
+			</div>
+		</div>
+	</section>
+
 	<section id="now">
-		<div class="sec"><span>§4</span> Present state</div>
+		<div class="sec"><span>§5</span> Present state</div>
 		<div>
 			<h2>Now</h2>
 <pre class="now"><span class="k">let</span> now = State {
-    role:    <span class="s">"Product owner"</span>,
-    at:      <span class="s">"Vaisala"</span>,
-    reading: <span class="s">"quantum gravity"</span>,
-    loops:   <span class="s">"for, unfortunately"</span>, <span class="c">// see header</span>
+    role:      <span class="s">"Product owner"</span>,
+    at:        <span class="s">"Vaisala"</span>,
+    certified: <span class="s">"Data Scientist (DataScientest, 2025)"</span>,
+    reading:   <span class="s">"quantum gravity"</span>,
+    loops:     <span class="s">"for, unfortunately"</span>, <span class="c">// see header</span>
 };</pre>
 		</div>
 	</section>
@@ -109,21 +142,23 @@
 
 <footer>
 	<section>
-		<div class="sec"><span>§5</span> References</div>
+		<div class="sec"><span>§6</span> References</div>
 		<div>
 			<ol class="refs">
 				<li><span class="i">[1]</span><a href="https://github.com/rehabaam">GitHub: github.com/rehabaam</a></li>
 				<li><span class="i">[2]</span><a href="https://twitter.com/rehabaam">X / Twitter: @rehabaam</a></li>
 				<li><span class="i">[3]</span><a href="https://www.kaggle.com/rehabaam">Kaggle: kaggle.com/rehabaam</a></li>
 				<li><span class="i">[4]</span><a href="mailto:ahmad.samra@rehabaam.net">Email: ahmad.samra@rehabaam.net</a></li>
+				<li><span class="i">[5]</span><a href="https://files.datascientest.com/diploma/ed48923d-ec33-49b2-a46f-917e5461eb5a.pdf">Data Scientist certificate, DataScientest (2025)</a></li>
 			</ol>
 			<p class="fine">© Ahmad Samra · ℏ = 1.054 571 817 × 10⁻³⁴ J·s</p>
 		</div>
 	</section>
 </footer>
 
-<script src="assets/js/sky.js?v=6"></script>
-<script src="assets/js/spacetime.js?v=6"></script>
-<script src="assets/js/orrery.js?v=6"></script>
+<script src="assets/js/sky.js?v=7"></script>
+<script src="assets/js/spacetime.js?v=7"></script>
+<script src="assets/js/orrery.js?v=7"></script>
+<script src="assets/js/gd.js?v=7"></script>
 </body>
 </html>
