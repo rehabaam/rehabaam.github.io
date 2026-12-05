@@ -8,7 +8,8 @@
   const CACHE_KEY = "repos-v1", CACHE_MS = 36e5, DAY = 864e5, VIEW_KEY = "orrery-view";
   const LANG = { Go: "#00ADD8", Rust: "#dea584", Python: "#3572A5", "Jupyter Notebook": "#DA5B0B", Java: "#b07219",
     "Objective-C": "#438eff", Shell: "#89e051", CSS: "#663399", HTML: "#e34c26", JavaScript: "#f1e05a", Swift: "#F05138" };
-  const ACCENT = "#ff8a65", TAU = 2 * Math.PI;
+  const ACCENT = "#ff8a65", TAU = 2 * Math.PI, INK = "#142033";
+  const day = () => document.documentElement.dataset.theme === "light"; // light theme: a printed figure
 
   const $ = id => document.getElementById(id);
   const cv = $("orrery");
@@ -107,6 +108,16 @@
 
   function sun(k) {
     const [x, y, f] = proj(0, 0, 0), r = 38 * k * f;
+    if (day()) { // the astronomical symbol ⊙ with short rays, in ink
+      const s = 7 * k * f;
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = INK; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(x, y, s, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y, 1.8 * k * f, 0, TAU); ctx.fill();
+      ctx.lineWidth = 1; ctx.beginPath();
+      for (let i = 0; i < 12; i++) { const a = i * TAU / 12; ctx.moveTo(x + Math.cos(a) * (s + 3), y + Math.sin(a) * (s + 3)); ctx.lineTo(x + Math.cos(a) * (s + (i % 2 ? 6 : 9)), y + Math.sin(a) * (s + (i % 2 ? 6 : 9))); }
+      ctx.stroke();
+      return [x, y];
+    }
     ctx.globalCompositeOperation = "lighter";
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, "rgba(255,246,220,.95)"); g.addColorStop(.16, "rgba(255,214,140,.5)");
@@ -119,6 +130,23 @@
 
   function planet(b, sx, sy, sec) {
     const s = b.sr, dx = sx - b.x, dy = sy - b.y, l = Math.hypot(dx, dy) || 1;
+    if (day()) { // flat colour, ink outline, the night side hatched like an engraving
+      ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(b.x, b.y, s, 0, TAU); ctx.fill();
+      if (s > 3.5) {
+        const a = Math.atan2(dy, dx);
+        ctx.save(); ctx.beginPath(); ctx.arc(b.x, b.y, s, a + Math.PI / 2, a + 3 * Math.PI / 2); ctx.closePath(); ctx.clip();
+        ctx.strokeStyle = INK; ctx.globalAlpha = .55; ctx.lineWidth = .7; ctx.beginPath();
+        for (let o = -2 * s; o <= 2 * s; o += 2.6) { ctx.moveTo(b.x + o - s, b.y - s); ctx.lineTo(b.x + o + s, b.y + s); }
+        ctx.stroke(); ctx.restore(); ctx.globalAlpha = 1;
+      }
+      ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(b.x, b.y, s, 0, TAU); ctx.stroke();
+      ctx.fillStyle = INK;
+      for (let m = 0; m < b.r.stargazers_count; m++) {
+        const ma = sec * 2 + m * Math.PI, mr = s + 6 * b.f;
+        ctx.beginPath(); ctx.arc(b.x + Math.cos(ma) * mr, b.y + Math.sin(ma) * mr * (1 - .55 * cam.m * sP), 1.6 * b.f, 0, TAU); ctx.fill();
+      }
+      return;
+    }
     const g = ctx.createRadialGradient(b.x + dx / l * s * .45, b.y + dy / l * s * .45, s * .05, b.x, b.y, s);
     g.addColorStop(0, b.light); g.addColorStop(.5, b.color); g.addColorStop(1, b.dark);
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, s, 0, TAU); ctx.fill();
@@ -135,17 +163,19 @@
     cY = Math.cos(cam.yaw); sY = Math.sin(cam.yaw); cP = Math.cos(p); sP = Math.sin(p);
     cx = W / 2; cy = W / 2 - .13 * m * R; Z = R * (1 - .08 * m); persp = m / 3.2;
 
-    if (window.SpaceSky && SpaceSky.active) ctx.clearRect(0, 0, W, W); // the page already shows the sky behind us
+    const paper = day();
+    if (paper) { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, W); }
+    else if (window.SpaceSky && SpaceSky.active) ctx.clearRect(0, 0, W, W); // the page already shows the sky behind us
     else { ctx.fillStyle = bg; ctx.fillRect(0, 0, W, W); if (window.SpaceSky) SpaceSky.draw(ctx, W, W, rot, sec, reduce); }
 
     ctx.font = '400 10px "IBM Plex Mono",monospace'; ctx.textAlign = "left";
     for (const [d, label] of [[7, "1 week"], [30, "1 month"], [365, "1 year"], [1826, "5 years"]]) {
       const a = radius(d);
       if (a > .97) continue;
-      ctx.strokeStyle = "rgba(190,205,255,.2)"; ctx.setLineDash([2, 5]);
+      ctx.strokeStyle = paper ? "rgba(20,32,51,.3)" : "rgba(190,205,255,.2)"; ctx.setLineDash([2, 5]);
       path(a, 0, 0, 0); ctx.stroke(); ctx.setLineDash([]);
       const th = (m > .5 ? 1 : -1) * Math.PI / 2 - cam.yaw, [lx, ly] = proj(Math.cos(th) * a, Math.sin(th) * a, 0);
-      ctx.fillStyle = "rgba(200,210,255,.5)"; ctx.fillText(label, lx + 4, ly - 4);
+      ctx.fillStyle = paper ? "#58657e" : "rgba(200,210,255,.5)"; ctx.fillText(label, lx + 4, ly - 4);
     }
 
     bodies.forEach(b => {
@@ -156,7 +186,7 @@
     const marked = [...new Set([hover, sel])].filter(i => bodies[i]);
     for (const i of marked) {
       const b = bodies[i];
-      ctx.strokeStyle = ACCENT; ctx.globalAlpha = i === sel ? .7 : .35;
+      ctx.strokeStyle = paper ? "#bf3f27" : ACCENT; ctx.globalAlpha = i === sel ? .8 : .4;
       path(b.a, b.inc, b.node, m); ctx.stroke(); ctx.globalAlpha = 1;
     }
 
@@ -169,16 +199,19 @@
 
     for (const i of marked) {
       const b = bodies[i], s = b.sr, right = b.x > cx;
-      ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = paper ? INK : "rgba(255,255,255,.85)"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(b.x, b.y, s + 4, 0, TAU); ctx.stroke(); ctx.lineWidth = 1;
       ctx.font = '500 12px "IBM Plex Sans",sans-serif'; ctx.fillStyle = "#f4f6ff"; ctx.textAlign = right ? "right" : "left";
+      const lx = b.x + (right ? -(s + 8) : s + 8), ly = b.y - s - 6;
+      if (paper) { ctx.fillStyle = INK; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.strokeText(b.r.name, lx, ly); ctx.lineWidth = 1; ctx.fillText(b.r.name, lx, ly); continue; }
       ctx.shadowColor = "rgba(0,0,0,.9)"; ctx.shadowBlur = 4;
-      ctx.fillText(b.r.name, b.x + (right ? -(s + 8) : s + 8), b.y - s - 6);
+      ctx.fillText(b.r.name, lx, ly);
       ctx.shadowBlur = 0;
     }
   }
 
   const redraw = () => { if (reduce) draw(0); };
+  new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   // ---- view switching ---------------------------------------------------
   function setMode(n) {

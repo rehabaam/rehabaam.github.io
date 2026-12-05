@@ -5,7 +5,7 @@
   const M={x:0,y:0,tx:0,ty:0,user:false};
   function readCols(){const s=getComputedStyle(document.documentElement);
     col={grid:s.getPropertyValue('--rule').trim(),blue:s.getPropertyValue('--blue').trim(),red:s.getPropertyValue('--red').trim(),muted:s.getPropertyValue('--muted').trim()}}
-  function size(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  function size(){skyG=null;dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
     if(!M.user){M.x=M.tx=W*.68;M.y=M.ty=H*.42}}
   // test particles
   const P=[];function seed(){P.length=0;for(let i=0;i<7;i++){const r=60+i*28,a=Math.random()*6.28,v=Math.sqrt(1800/r);
@@ -38,8 +38,33 @@
     const g=ctx.createRadialGradient(M.x,M.y,RS*.8,M.x,M.y,RS*2.2);g.addColorStop(0,'rgba(255,220,170,.0)');g.addColorStop(.35,'rgba(255,214,160,.55)');g.addColorStop(1,'rgba(255,190,130,0)');
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(M.x,M.y,RS*2.2,0,6.28);ctx.fill();
     return true}
+  // Light theme: the header is the daytime sky where the visitor is, coloured by Rayleigh scattering.
+  // Sun height from the date, the time and a longitude guessed from the time zone (latitude 50°).
+  // Each channel (680, 550, 440 nm) scatters with optical depth τ ∝ λ^-4; sunlight is dimmed along its
+  // path through the air before it scatters, so a low Sun leaves only red light to scatter.
+  let skyG=null,skyAt=0,sunAlt=0;
+  function sunAltitude(now){const d=new Date(now),n=(d-Date.UTC(d.getUTCFullYear(),0,0))/864e5,
+    LON=-d.getTimezoneOffset()/60*15,LAT=50*Math.PI/180,dec=-23.44*Math.PI/180*Math.cos(2*Math.PI*(n+10)/365),
+    H=((d.getUTCHours()+d.getUTCMinutes()/60+LON/15)-12)*15*Math.PI/180;
+    return Math.asin(Math.sin(LAT)*Math.sin(dec)+Math.cos(LAT)*Math.cos(dec)*Math.cos(H))*180/Math.PI}
+  const airmass=a=>{a=Math.max(a,0);return 1/(Math.sin(a*Math.PI/180)+.15*Math.pow(a+3.885,-1.253))};
+  // Ozone (Chappuis band) takes some green and red from the low Sun's long path, which keeps the
+  // zenith blue at sunset. The camera adapts: each sky is exposed for its brightest point.
+  const TR=[.042,.0995,.244],TA=.02,OZ=[.022,.035,.002],NIGHT=[38,48,92],PAPER=[244,246,249];
+  function radiance(elev,alt){const ms=airmass(alt),mv=airmass(elev);
+    return TR.map((t,c)=>{const tot=t+TA;return Math.exp(-(tot+OZ[c]*3)*ms)*(1-Math.exp(-tot*mv))*(t+TA*1.2)/tot})}
+  function skyStops(alt){const es=[0,1,2,3,4,5,6,7,8].map(i=>90-87*Math.pow(i/8,.7)),Is=es.map(e=>radiance(e,alt)),
+      mx=Math.max(...Is.flat()),lit=alt>0?1:Math.max(0,1+alt/12)**2,w=.2+.4*lit;
+    return Is.map(I=>I.map((v,c)=>{const lin=1-Math.exp(-2.2*v/mx),s=255*(1.055*Math.pow(lin,1/2.4)-.055),
+      sky=NIGHT[c]+(s-NIGHT[c])*lit;return Math.round(PAPER[c]+(sky-PAPER[c])*w)}))}
+  function daySky(){const now=Date.now();if(skyG&&now-skyAt<6e4)return skyG;skyAt=now;const q=new URLSearchParams(location.search).get('sun');sunAlt=q!==null&&isFinite(q)?+q:sunAltitude(now);
+    skyG=ctx.createLinearGradient(0,0,0,H);skyStops(sunAlt).forEach((c,i)=>skyG.addColorStop(i/8,`rgb(${c})`));
+    const el=document.getElementById('sunline');if(el){const a=Math.round(sunAlt);
+      el.textContent=a>=0?` In this frame the sky is coloured by Rayleigh scattering for the Sun where you are: ${a}° above the horizon.`
+        :` In this frame the sky is coloured by Rayleigh scattering for the Sun where you are: ${-a}° below the horizon, so it is ${a>-6?'dusk':a>-12?'twilight':'night'}.`}
+    return skyG}
   function draw(){
-    ctx.clearRect(0,0,W,H);const lensed=lens();const g=34;ctx.lineWidth=1;ctx.strokeStyle=col.grid;
+    ctx.clearRect(0,0,W,H);if(document.documentElement.dataset.theme==='light'){ctx.fillStyle=daySky();ctx.fillRect(0,0,W,H)}const lensed=lens();const g=34;ctx.lineWidth=1;ctx.strokeStyle=document.documentElement.dataset.theme==='light'?'rgba(255,255,255,.5)':col.grid;
     for(let y=-g;y<=H+g;y+=g){ctx.beginPath();for(let x=-g;x<=W+g;x+=8){const[p,q]=warp(x,y);x===-g?ctx.moveTo(p,q):ctx.lineTo(p,q)}ctx.stroke()}
     for(let x=-g;x<=W+g;x+=g){ctx.beginPath();for(let y=-g;y<=H+g;y+=8){const[p,q]=warp(x,y);y===-g?ctx.moveTo(p,q):ctx.lineTo(p,q)}ctx.stroke()}
     // horizon + photon sphere
@@ -62,10 +87,15 @@
   cv.parentElement.addEventListener('pointerleave',()=>{M.user=false});
   addEventListener('resize',size);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readCols();if(reduce)draw()});
-  document.getElementById('frame').addEventListener('click',()=>{const r=document.documentElement;
+  // Changing frame: the new frame spreads out from the button like a light cone. The frame coming
+  // towards you is blueshifted, the one you leave behind is redshifted, and both settle as it passes.
+  const btn=document.getElementById('frame');
+  btn.addEventListener('click',()=>{const r=document.documentElement;
     const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
-    r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}
-    readCols();if(reduce)draw()});
+    const apply=()=>{r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}readCols();skyG=null;draw()};
+    if(reduce||!document.startViewTransition){apply();return}
+    const b=btn.getBoundingClientRect();r.style.setProperty('--cx',b.left+b.width/2+'px');r.style.setProperty('--cy',b.top+b.height/2+'px');
+    r.classList.add('cone');document.startViewTransition(apply).finished.finally(()=>r.classList.remove('cone'))});
   readCols();size();seed();
   if(reduce){for(let i=0;i<120;i++){for(const p of P){const dx=M.x-p.x,dy=M.y-p.y,r2=dx*dx+dy*dy+400,r=Math.sqrt(r2),a=1800/r2;p.vx+=a*dx/r;p.vy+=a*dy/r;p.x+=p.vx;p.y+=p.vy;p.tr.push([p.x,p.y])}}draw()}
   else requestAnimationFrame(step);
