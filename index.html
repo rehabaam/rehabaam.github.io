@@ -5,13 +5,23 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>Ahmad Samra</title>
 	<meta name="description" content="Ahmad Samra: physicist by education, programmer by training. Cosmology, quantum gravity, data science, Go, Rust and Python.">
+	<link rel="canonical" href="https://rehabaam.github.io/">
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://rehabaam.github.io/">
+	<meta property="og:title" content="Ahmad Samra (physicist, programmer)">
+	<meta property="og:description" content="Trying to make sense of a bit in a qubit universe. An interactive physics paper: orbits of my projects, a Covid-19 X-ray study, the Collatz conjecture and more.">
+	<meta property="og:image" content="https://rehabaam.github.io/images/og.png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="Ahmad Samra (physicist, programmer): a black hole bending a grid and the starlight behind it.">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:site" content="@rehabaam">
 	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='4' y='26' font-family='Georgia,serif' font-style='italic' font-size='28' fill='%232350c4'%3E%E2%84%92%3C/text%3E%3C/svg%3E">
 	<script>var t='dark';try{t=localStorage.getItem('theme')||t}catch(e){}document.documentElement.dataset.theme=t</script>
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-	<link rel="stylesheet" href="assets/css/site.css?v=10">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+	<link rel="stylesheet" href="assets/css/site.css?v=11">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true" hidden></canvas>
@@ -90,6 +100,34 @@
 				</div>
 			</div>
 
+			<h3 class="sub-h">Two repos, one conjecture</h3>
+			<p>Take any whole number. Halve it if it is even; triple it and add one if it is odd. Repeat. The Collatz conjecture says you always reach 1. It has been checked by computer for every number up to about 2.36 × 10²¹ and never proved. I have written the same search in <a href="https://github.com/rehabaam/3xplus1">Go</a> and in <a href="https://github.com/rehabaam/collatz-conjecture">Rust</a>; this figure runs it in your browser.</p>
+			<div class="orbit">
+				<figure class="orb">
+					<div class="orb-stage">
+						<canvas id="collatz" class="cz" role="img" aria-label="The Collatz rule drawn three ways: as a tree of paths to 1, as the path of one number, and as the number of steps for every number up to 10,000"></canvas>
+						<div class="view-toggle" role="group" aria-label="Collatz view"><button type="button" data-czv="tree" aria-pressed="true">tree</button><button type="button" data-czv="paths" aria-pressed="false">path</button><button type="button" data-czv="steps" aria-pressed="false">steps</button></div>
+					</div>
+					<figcaption><strong>Fig. 3.</strong> <b>Tree:</b> the paths of every number up to 3,000, drawn backwards from 1, turning one way on each halving and the other way on each 3<i>n</i> + 1; they all meet. <b>Path:</b> the selected number's climb and fall, on a log scale. <b>Steps:</b> how many steps each number up to 10,000 takes; click a dot to select it.</figcaption>
+				</figure>
+				<div class="body-card cz-card" aria-live="polite">
+					<p class="eyebrow">Selected number</p>
+					<label class="sr" for="czIn">Number</label>
+					<input id="czIn" type="number" min="1" max="1000000000000" value="27" inputmode="numeric">
+					<p class="calc-err" id="czErr" role="alert"></p>
+					<div class="chips"><button type="button" data-cz="27">27</button><button type="button" data-cz="871">871</button><button type="button" data-cz="77031">77,031</button><button type="button" data-cz="rand">random</button></div>
+					<dl>
+						<dt>n</dt><dd id="czN"></dd>
+						<dt>Steps to 1</dt><dd id="czSteps"></dd>
+						<dt>Highest value</dt><dd id="czPeak"></dd>
+						<dt>Peak / n</dt><dd id="czRatio"></dd>
+						<dt>Odd steps (3n + 1)</dt><dd id="czOdd"></dd>
+					</dl>
+					<p class="fate small">27 needs 111 steps and climbs to 9,232. 871 takes the most steps of any number below 1,000, and 77,031 of any below 100,000.</p>
+				</div>
+			</div>
+
+
 			<div class="wip" hidden>
 			<h3 class="wip-h">Not yet public</h3>
 			<ol class="results">
@@ -117,7 +155,7 @@
 						<p class="gd-read" aria-live="polite"><span><i class="dot gd-c"></i>gradient descent <b>L = <span id="gdLg">–</span></b></span><span><i class="dot mo-c"></i>momentum <b>L = <span id="gdLm">–</span></b></span><span>step <b id="gdN">0</b></span></p>
 						<div class="gd-btns"><button type="button" id="gdReplay">Replay</button><button type="button" id="gdRandom">Random start</button></div>
 					</div>
-					<figcaption><strong>Fig. 3.</strong> Click the map to drop two particles at the same point. Blue is plain gradient descent, <span class="t-dark">orange</span><span class="t-light">red</span> adds momentum (β = 0.9); both take the same step size, η = 0.05. <span class="t-dark">Brighter</span><span class="t-light">Darker</span> means lower loss, and θ* marks the global minimum.</figcaption>
+					<figcaption><strong>Fig. 4.</strong> Click the map to drop two particles at the same point. Blue is plain gradient descent, <span class="t-dark">orange</span><span class="t-light">red</span> adds momentum (β = 0.9); both take the same step size, η = 0.05. <span class="t-dark">Brighter</span><span class="t-light">Darker</span> means lower loss, and θ* marks the global minimum.</figcaption>
 				</figure>
 				<aside class="cert" aria-labelledby="certT">
 					<svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="sealPath" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0"/></defs><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="30"/><text><textPath href="#sealPath">CERTIFIED · DATA SCIENTIST · 2025 ·</textPath></text><text x="50" y="57" text-anchor="middle" class="seal-mid">ℒ</text></svg>
@@ -150,7 +188,7 @@
 				<figure class="exp-fig">
 					<div id="models" class="models" role="group" aria-label="Test accuracy of every model on three set-ups"></div>
 					<div class="m-key"><span><i class="s-bin"></i>COVID or not, full image</span><span><i class="s-full"></i>4 classes, full image</span><span><i class="s-mask"></i>4 classes, lungs only</span></div>
-					<figcaption><strong>Fig. 4.</strong> Test accuracy of every model in the notebooks. Texture features take the classical models to about 76% on four classes; a CNN trained on the segmented lungs reaches 92%. Select a dot for details.</figcaption>
+					<figcaption><strong>Fig. 5.</strong> Test accuracy of every model in the notebooks. Texture features take the classical models to about 76% on four classes; a CNN trained on the segmented lungs reaches 92%. Select a dot for details.</figcaption>
 				</figure>
 				<div class="body-card cosmo-card">
 					<p class="eyebrow">Selected model</p>
@@ -169,7 +207,7 @@
 				<figure class="exp-fig">
 					<div class="bgrid" id="bgrid" role="img" aria-label="1,000 patients, coloured by test outcome"></div>
 					<div class="m-key"><span><i class="tp"></i>Covid, flagged (<b id="b_tp"></b>)</span><span><i class="fn"></i>Covid, missed (<b id="b_fn"></b>)</span><span><i class="fp"></i>false alarm (<b id="b_fp"></b>)</span><span><i class="tn"></i>healthy, cleared (<b id="b_tn"></b>)</span></div>
-					<figcaption><strong>Fig. 5.</strong> 1,000 patients screened by the best model, the lungs-only CNN, treating COVID against everything else. It finds 86% of Covid cases and clears <span id="b_spec"></span> of the rest. How much a positive result means depends on how common the disease is among the people tested.</figcaption>
+					<figcaption><strong>Fig. 6.</strong> 1,000 patients screened by the best model, the lungs-only CNN, treating COVID against everything else. It finds 86% of Covid cases and clears <span id="b_spec"></span> of the rest. How much a positive result means depends on how common the disease is among the people tested.</figcaption>
 				</figure>
 				<div class="body-card cosmo-card">
 					<p class="eyebrow">Base rates</p>
@@ -184,43 +222,57 @@
 		</div>
 	</section>
 
+	<section id="worldline-sec" class="wide">
+		<div class="sec"><span>§6</span> Worldline</div>
+		<div>
+			<h2>A career in spacetime</h2>
+			<p>My path so far as a worldline: time runs up, the field I worked in runs across. The cone opening from now holds every event I could still reach. Hover or tab through the events.</p>
+			<div class="orbit wl">
+				<figure class="orb"><div id="worldline" class="wl-fig"></div>
+					<figcaption><strong>Fig. 7.</strong> Physics, then telecom, cloud services, data science and product ownership. The light cone is drawn at 45°; in this diagram the speed of light is a choice of units.</figcaption>
+				</figure>
+				<div class="body-card" id="wlCard" aria-live="polite"></div>
+			</div>
+		</div>
+	</section>
+
 	<section id="notes">
-		<div class="sec"><span>§6</span> Notes</div>
+		<div class="sec"><span>§7</span> Notes</div>
 		<div>
 			<h2>Notes</h2>
 			<p>Short write-ups behind the figures above.</p>
 			<details class="note" open>
-				<summary><span class="note-meta">5 December 2026 · 4 min read · Fig. 5</span><h3>A test that is 98% specific and wrong a third of the time</h3></summary>
-				<p>The lungs-only CNN in §5 finds 86% of Covid cases (its sensitivity) and clears 97.8% of everyone else (its specificity). Both sound excellent. Yet in Fig. 5, at a prevalence of 5%, a third of the people it flags are healthy. Bayes' theorem says why.<label class="sn-n" for="sn4" aria-label="Side note 4"></label><input type="checkbox" id="sn4" class="sn-t"><span class="sn-body">Thomas Bayes, <i>An Essay towards solving a Problem in the Doctrine of Chances</i>, published after his death in 1763.</span> The share of flags that are right, the positive predictive value, is</p>
-				<p class="math">$$\text{PPV} = \frac{\text{sens}\cdot p}{\text{sens}\cdot p + (1-\text{spec})(1-p)} \tag{6.1}$$</p>
+				<summary><span class="note-meta">5 December 2026 · 4 min read · Fig. 6</span><h3>A test that is 98% specific and wrong a third of the time</h3></summary>
+				<p>The lungs-only CNN in §5 finds 86% of Covid cases (its sensitivity) and clears 97.8% of everyone else (its specificity). Both sound excellent. Yet in Fig. 6, at a prevalence of 5%, a third of the people it flags are healthy. Bayes' theorem says why.<label class="sn-n" for="sn4" aria-label="Side note 4"></label><input type="checkbox" id="sn4" class="sn-t"><span class="sn-body">Thomas Bayes, <i>An Essay towards solving a Problem in the Doctrine of Chances</i>, published after his death in 1763.</span> The share of flags that are right, the positive predictive value, is</p>
+				<p class="math">$$\text{PPV} = \frac{\text{sens}\cdot p}{\text{sens}\cdot p + (1-\text{spec})(1-p)} \tag{7.1}$$</p>
 				<p>where <i>p</i> is the prevalence. It reads more easily in odds. Bayes' rule multiplies the odds before the test by the likelihood ratio of a positive result:</p>
-				<p class="math">$$\underbrace{\frac{P(\text{covid}\mid +)}{P(\text{healthy}\mid +)}}_{\text{after}} = \underbrace{\frac{p}{1-p}}_{\text{before}} \times \underbrace{\frac{\text{sens}}{1-\text{spec}}}_{\approx\,40}. \tag{6.2}$$</p>
+				<p class="math">$$\underbrace{\frac{P(\text{covid}\mid +)}{P(\text{healthy}\mid +)}}_{\text{after}} = \underbrace{\frac{p}{1-p}}_{\text{before}} \times \underbrace{\frac{\text{sens}}{1-\text{spec}}}_{\approx\,40}. \tag{7.2}$$</p>
 				<p>A positive flag makes Covid 40 times more likely than it was. At 5% the odds before are 1 to 19, so after the flag they are about 2 to 1: right 68% of the time. At 1% the odds are 1 to 99 before and 0.4 to 1 after, so 29%. A flag only becomes a coin toss when the prevalence drops to 1/41, about 2.4%.</p>
 				<p>The test set hides this. It was balanced, one image in four from each class, so COVID-against-the-rest sits at <i>p</i> = 25%: odds of 1 to 3 become 13 to 1, which is exactly the 93% precision in the notebook's report. A precision figure is only meaningful together with the prevalence it was measured at.</p>
 			</details>
 			<details class="note">
-				<summary><span class="note-meta">5 December 2026 · 3 min read · Fig. 4</span><h3>Two ways a model can fool its own report</h3></summary>
-				<p>Building Fig. 4 meant reading every score in my notebooks again, and two kinds of numbers did not add up.</p>
-				<p><b>Predictions paired with the wrong labels.</b> In two of the deep-learning notebooks, Keras reports a test accuracy of 87.5% and 89.7%, while the per-class report on the same test set comes out near chance, with a confusion matrix that looks random. The usual cause is a data generator with <code>shuffle=True</code>: <code>model.predict</code> walks through the images in a shuffled order, the labels are read in file order, and the two lists no longer line up. A model that was never good would show low accuracy in both places. Here only the report is low, which points at the bookkeeping rather than the model. The fix is <code>shuffle=False</code> for evaluation, or collecting labels and predictions in the same loop. Fig. 4 shows only the accuracy for those runs until they are re-run.</p>
+				<summary><span class="note-meta">5 December 2026 · 3 min read · Fig. 5</span><h3>Two ways a model can fool its own report</h3></summary>
+				<p>Building Fig. 5 meant reading every score in my notebooks again, and two kinds of numbers did not add up.</p>
+				<p><b>Predictions paired with the wrong labels.</b> In two of the deep-learning notebooks, Keras reports a test accuracy of 87.5% and 89.7%, while the per-class report on the same test set comes out near chance, with a confusion matrix that looks random. The usual cause is a data generator with <code>shuffle=True</code>: <code>model.predict</code> walks through the images in a shuffled order, the labels are read in file order, and the two lists no longer line up. A model that was never good would show low accuracy in both places. Here only the report is low, which points at the bookkeeping rather than the model. The fix is <code>shuffle=False</code> for evaluation, or collecting labels and predictions in the same loop. Fig. 5 shows only the accuracy for those runs until they are re-run.</p>
 				<p><b>Copies on both sides of the split.</b> If images are augmented (flipped, rotated, re-contrasted) before the data are split into training and validation, a flipped copy of a validation image can sit in the training set. The model is then partly tested on pictures it has already seen, and the validation score is too high. The safe order is to split first, by original image, and augment only the training set. My notebooks augment in step 1.3 and split in 1.4, so this is the next thing I am checking.</p>
 				<p>Physicists have a name for the cure: blind analysis.<label class="sn-n" for="sn5" aria-label="Side note 5"></label><input type="checkbox" id="sn5" class="sn-t"><span class="sn-body">Common in particle physics since the 1990s: the signal region stays hidden until the analysis is frozen.</span> Fix the method before you look at the number you hope for, and keep the data you will judge it on out of reach until then.</p>
 			</details>
 			<details class="note">
-				<summary><span class="note-meta">5 December 2026 · 4 min read · Fig. 3</span><h3>Why momentum works</h3></summary>
+				<summary><span class="note-meta">5 December 2026 · 4 min read · Fig. 4</span><h3>Why momentum works</h3></summary>
 				<p>Gradient descent with momentum is a physical system in disguise. Take a particle of mass <i>m</i> in the potential <i>L</i>(θ), slowed by friction γ:</p>
-				<p class="math">$$m\,\ddot\theta + \gamma\,\dot\theta = -\nabla L(\theta). \tag{6.3}$$</p>
+				<p class="math">$$m\,\ddot\theta + \gamma\,\dot\theta = -\nabla L(\theta). \tag{7.3}$$</p>
 				<p>Step it forward with a time step Δ<i>t</i> and call the distance moved in one step <i>v</i>:</p>
-				<p class="math">$$v_{t+1} = \underbrace{\Big(1-\frac{\gamma\,\Delta t}{m}\Big)}_{\beta}\,v_t \;-\; \underbrace{\frac{\Delta t^2}{m}}_{\eta}\,\nabla L(\theta_t), \qquad \theta_{t+1} = \theta_t + v_{t+1}. \tag{6.4}$$</p>
+				<p class="math">$$v_{t+1} = \underbrace{\Big(1-\frac{\gamma\,\Delta t}{m}\Big)}_{\beta}\,v_t \;-\; \underbrace{\frac{\Delta t^2}{m}}_{\eta}\,\nabla L(\theta_t), \qquad \theta_{t+1} = \theta_t + v_{t+1}. \tag{7.4}$$</p>
 				<p>That is equation (4.1): β is the share of speed that survives a step and η is the step size. On a long, gentle slope the gradient hardly changes, so the velocity grows to its terminal value</p>
-				<p class="math">$$v_\infty = -\frac{\eta}{1-\beta}\,\nabla L, \tag{6.5}$$</p>
+				<p class="math">$$v_\infty = -\frac{\eta}{1-\beta}\,\nabla L, \tag{7.5}$$</p>
 				<p>ten times the plain step when β = 0.9, and flat stretches are crossed quickly. In a narrow valley the gradient changes sign from step to step, the kicks cancel, and the zig-zag is damped. On a quadratic bowl with condition number κ, well-chosen η and β cut the number of steps from about κ to about √κ (Polyak, 1964).<label class="sn-n" for="sn6" aria-label="Side note 6"></label><input type="checkbox" id="sn6" class="sn-t"><span class="sn-body">B. T. Polyak, “Some methods of speeding up the convergence of iteration methods”, <i>USSR Computational Mathematics and Mathematical Physics</i> 4 (1964).</span></p>
-				<p>It is also why the <span class="t-dark">orange</span><span class="t-light">red</span> particle in Fig. 3 rolls through the shallow dip that traps the blue one: it arrives with kinetic energy to spare.</p>
+				<p>It is also why the <span class="t-dark">orange</span><span class="t-light">red</span> particle in Fig. 4 rolls through the shallow dip that traps the blue one: it arrives with kinetic energy to spare.</p>
 			</details>
 		</div>
 	</section>
 
 	<section id="now">
-		<div class="sec"><span>§7</span> Present state</div>
+		<div class="sec"><span>§8</span> Present state</div>
 		<div>
 			<h2>Now</h2>
 <pre class="now"><span class="k">let</span> now = State {
@@ -236,7 +288,7 @@
 
 <footer>
 	<section>
-		<div class="sec"><span>§8</span> References</div>
+		<div class="sec"><span>§9</span> References</div>
 		<div>
 			<ol class="refs">
 				<li><span class="i">[1]</span><a href="https://github.com/rehabaam">GitHub: github.com/rehabaam</a></li>
@@ -252,17 +304,36 @@
 				<p class="fine">In the dark theme the sky behind this page is the real one overhead now, give or take your latitude. Hover to name a constellation. Stars and constellations: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a> by Olaf Frohn (BSD-3-Clause).</p>
 		</div>
 	</section>
+
 </footer>
 
-<script src="assets/js/sky.js?v=10"></script>
-<script src="assets/js/paper.js?v=10"></script>
-<script src="assets/js/spacetime.js?v=10"></script>
-<script src="assets/js/orrery.js?v=10"></script>
-<script src="assets/js/gd.js?v=10"></script>
-<script src="assets/js/units.js?v=10"></script>
-<script src="assets/js/covid.js?v=10"></script>
-<script src="assets/js/footer.js?v=10"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.getElementById('notes'),{delimiters:[{left:'$$',right:'$$',display:true}]})"></script>
+<script src="assets/js/sky.js?v=11"></script>
+<script src="assets/js/paper.js?v=11"></script>
+<script src="assets/js/spacetime.js?v=11"></script>
+<script src="assets/js/orrery.js?v=11"></script>
+<script src="assets/js/gd.js?v=11"></script>
+<script src="assets/js/units.js?v=11"></script>
+<script src="assets/js/collatz.js?v=11"></script>
+<script src="assets/js/covid.js?v=11"></script>
+<script src="assets/js/worldline.js?v=11"></script>
+<script src="assets/js/footer.js?v=11"></script>
+<script>
+// KaTeX (about 80 kB, plus its fonts) is only needed for the equations in the notes: load it when they come near, or before printing.
+(() => {
+  const notes = document.getElementById("notes"), K = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/";
+  let asked = false;
+  const add = (tag, attrs) => new Promise(ok => { const e = Object.assign(document.createElement(tag), attrs); e.onload = ok; document.head.append(e); });
+  async function load() {
+    if (asked || !notes) return; asked = true;
+    add("link", { rel: "stylesheet", href: K + "katex.min.css" });
+    await add("script", { src: K + "katex.min.js" }); await add("script", { src: K + "contrib/auto-render.min.js" });
+    renderMathInElement(notes, { delimiters: [{ left: "$$", right: "$$", display: true }] });
+    dispatchEvent(new Event("resize")); // the side notes re-measure
+  }
+  if ("IntersectionObserver" in window && notes) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); load(); } }, { rootMargin: "1200px 0px" }).observe(notes);
+  else load();
+  addEventListener("beforeprint", load);
+})();
+</script>
 </body>
 </html>
