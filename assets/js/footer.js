@@ -69,7 +69,8 @@
     if (!printing) return; printing = false;
     if (before) root.dataset.theme = before;
     closed.forEach(d => d.open = false); closed = [];
-    dispatchEvent(new Event("resize")); // canvases were measured in the print layout: measure them again
+    // canvases were measured in the print layout: measure them again once the screen layout is back
+    dispatchEvent(new Event("resize")); requestAnimationFrame(() => dispatchEvent(new Event("resize")));
   }
   addEventListener("beforeprint", enter);
   addEventListener("afterprint", leave);

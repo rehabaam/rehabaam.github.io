@@ -15,7 +15,7 @@
   function size() {
     dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    col = getComputedStyle(root).getPropertyValue("--grid").trim() || col;
+    if (!matchMedia("print").matches) col = getComputedStyle(root).getPropertyValue("--grid").trim() || col;
     draw();
   }
   // displacement toward the mass: grows as 1/r far out, vanishes at the centre

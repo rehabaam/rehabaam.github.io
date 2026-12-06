@@ -3,9 +3,12 @@
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W=0,H=0,dpr=1,t=0,col={};
   const M={x:0,y:0,tx:0,ty:0,user:false};
-  function readCols(){const s=getComputedStyle(document.documentElement);
+  // Colours are cached for speed. Never cache them from the print layout: Safari re-evaluates media
+  // queries when it prints, and the page would keep the print ink after it returns to the screen.
+  const pm=matchMedia('print');
+  function readCols(){if(pm.matches)return;const s=getComputedStyle(document.documentElement);
     col={grid:s.getPropertyValue('--rule').trim(),blue:s.getPropertyValue('--blue').trim(),red:s.getPropertyValue('--red').trim(),muted:s.getPropertyValue('--muted').trim()}}
-  function size(){skyG=null;dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  function size(){skyG=null;readCols();dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
     if(!M.user){M.x=M.tx=W*.68;M.y=M.ty=H*.42}}
   // test particles
   const P=[];function seed(){P.length=0;for(let i=0;i<7;i++){const r=60+i*28,a=Math.random()*6.28,v=Math.sqrt(1800/r);
@@ -87,6 +90,7 @@
   cv.parentElement.addEventListener('pointerleave',()=>{M.user=false});
   addEventListener('resize',size);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readCols();if(reduce)draw()});
+  if(pm.addEventListener)pm.addEventListener('change',e=>{if(!e.matches){size();if(reduce)draw()}});
   // Changing frame: the new frame spreads out from the button like a light cone. The frame coming
   // towards you is blueshifted, the one you leave behind is redshifted, and both settle as it passes.
   const btn=document.getElementById('frame');
