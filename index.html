@@ -21,7 +21,7 @@
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
-	<link rel="stylesheet" href="assets/css/site.css?v=11">
+	<link rel="stylesheet" href="assets/css/site.css?v=12">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true" hidden></canvas>
@@ -126,6 +126,38 @@
 					<p class="fate small">27 needs 111 steps and climbs to 9,232. 871 takes the most steps of any number below 1,000, and 77,031 of any below 100,000.</p>
 				</div>
 			</div>
+
+			<h3 class="sub-h">Three repos, three scales</h3>
+			<p>From a few Schwarzschild radii out to the edge of the observable universe: a black hole, the cosmic web, and the oldest light there is. Each one is a small program that turns textbook equations into a picture you can check.</p>
+			<ol class="scales">
+				<li>
+					<a class="sc-img" href="https://github.com/rehabaam/bhray"><img src="images/projects/bhray.jpg" width="800" height="450" loading="lazy" alt="A Schwarzschild black hole: a dark shadow ringed by a lensed, Doppler-brightened accretion disk"></a>
+					<div class="sc-b">
+						<span class="sc-scale">a few r<sub>s</sub></span>
+						<h4><a href="https://github.com/rehabaam/bhray">bhray</a></h4><span class="lang">Go · general relativity</span>
+						<p>A black hole ray tracer in pure Go. Each pixel fires a light ray backwards through Schwarzschild spacetime, and the ray lands on the accretion disk, on a lensed star, or on nothing at all: the shadow.</p>
+						<p class="key">1280 × 720 in about a second</p>
+					</div>
+				</li>
+				<li>
+					<a class="sc-img" href="https://github.com/rehabaam/cosmic-web-nbody"><img src="images/projects/cosmic-web.jpg" width="540" height="495" loading="lazy" alt="A slice of the simulated cosmic web today: bright filaments and nodes around dark voids"></a>
+					<div class="sc-b">
+						<span class="sc-scale">100 Mpc/h</span>
+						<h4><a href="https://github.com/rehabaam/cosmic-web-nbody">cosmic-web-nbody</a></h4><span class="lang">Python · ΛCDM</span>
+						<p>A particle-mesh N-body simulation. It starts from tiny Gaussian ripples at <i>z</i> ≈ 49 and lets gravity grow them into filaments, clusters and voids by today.</p>
+						<p class="key">160³ particles, 150 steps</p>
+					</div>
+				</li>
+				<li class="cmb">
+					<a class="sc-img" href="https://github.com/rehabaam/cmb-explorer"><img src="images/projects/cmb.jpg" width="800" height="554" loading="lazy" alt="The Planck 2018 CMB temperature power spectrum with its acoustic peaks and a best-fit ΛCDM curve"></a>
+					<div class="sc-b">
+						<span class="sc-scale">≈ 14 Gpc</span>
+						<h4><a href="https://github.com/rehabaam/cmb-explorer">cmb-explorer</a></h4><span class="lang">Python · CAMB</span>
+						<p>Downloads the Planck 2018 temperature power spectrum and fits flat ΛCDM to it. The acoustic peaks at ℓ ≈ 220, 536 and 813 are sound waves in the early plasma.</p>
+						<p class="key">χ²/dof = 0.93 · <i>H</i><sub>0</sub> = 65.4 ± 0.7</p>
+					</div>
+				</li>
+			</ol>
 
 
 			<div class="wip" hidden>

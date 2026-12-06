@@ -368,3 +368,16 @@ h2 .sn-body{font-weight:400}
 #wlCard h3{font:600 1.25rem/1.25 var(--display);margin:0 0 .4rem}
 .wl .orb figcaption{font-size:.8rem;line-height:1.5;color:var(--muted);margin-top:.6rem}
 .wl .orb figcaption strong{color:var(--ink);font-weight:500}
+
+/* §3 three scales */
+.scales{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+.scales li{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--rule);border-radius:3px;overflow:hidden;min-width:0}
+.scales .sc-img{display:block;border-bottom:1px solid var(--rule)}
+.scales img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#000}
+.scales .cmb img{object-fit:contain;background:#fff}
+.scales .sc-b{padding:.8rem .9rem 1rem;display:flex;flex-direction:column;gap:.4rem;flex:1}
+.scales .sc-scale{font:500 .7rem/1 var(--mono);letter-spacing:.1em;color:var(--red)}
+.scales h4{font:600 1.15rem/1.25 var(--display);margin:0}
+.scales .lang{font:500 .75rem/1.4 var(--mono);color:var(--muted)}
+.scales p{margin:0;font-size:.92rem;color:var(--muted)}
+.scales .key{margin-top:auto;padding-top:.3rem;font:400 .8rem/1.5 var(--mono);color:var(--ink)}

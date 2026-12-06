@@ -20,6 +20,7 @@ The design is laid out like a physics paper. The header is an interactive spacet
 - `assets/data/repos.json`: a snapshot of those repos, shown if the GitHub API is unavailable (for example when its rate limit is hit)
 - `assets/data/sky.json`: 2,309 stars to magnitude 5.3 and 88 constellation figures, compacted from [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn (BSD-3-Clause, see `assets/data/LICENSE-d3-celestial.txt`). The stars come from the [XHIP catalogue](https://cdsarc.cds.unistra.fr/viz-bin/cat/V/137D) (Anderson & Francis 2012) and the constellation lines from the IAU figures. It is fetched only when the dark theme needs it.
 - `images/og.png`: the preview image shown when the site is shared (Open Graph and Twitter card tags in `index.html`)
+- `images/projects/`: thumbnails for the three physics projects in §3 (bhray, cosmic-web-nbody, cmb-explorer), from their repos
 
 The §7 notes use [KaTeX](https://katex.org) from jsDelivr for the equations, loaded only when the notes come near.
 
