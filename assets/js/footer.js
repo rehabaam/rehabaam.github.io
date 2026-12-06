@@ -55,16 +55,27 @@
 (() => {
   const root = document.documentElement, fmt = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   const pd = document.getElementById("printDate");
-  let before = null, closed = [];
-  addEventListener("beforeprint", () => {
+  // Printing switches to the light theme so the figures redraw in ink, then switches back. Safari does not
+  // always fire afterprint, so the print media query and the next interaction also end the print.
+  let printing = false, before = null, closed = [];
+  const mq = matchMedia("print");
+  function enter() {
+    if (printing) return; printing = true;
     if (pd) pd.textContent = "printed " + fmt(new Date());
     before = root.dataset.theme; root.dataset.theme = "light";
     closed = [...document.querySelectorAll("details:not([open])")]; closed.forEach(d => d.open = true);
-  });
-  addEventListener("afterprint", () => {
+  }
+  function leave() {
+    if (!printing) return; printing = false;
     if (before) root.dataset.theme = before;
     closed.forEach(d => d.open = false); closed = [];
-  });
+    dispatchEvent(new Event("resize")); // canvases were measured in the print layout: measure them again
+  }
+  addEventListener("beforeprint", enter);
+  addEventListener("afterprint", leave);
+  if (mq.addEventListener) mq.addEventListener("change", e => e.matches ? enter() : leave());
+  const back = () => { if (printing && !mq.matches) setTimeout(() => { if (!mq.matches) leave(); }, 0); };
+  ["focus", "pointermove", "pointerdown", "keydown", "scroll"].forEach(ev => addEventListener(ev, back, { passive: true }));
   const b = document.getElementById("printme");
   if (b) b.addEventListener("click", () => print());
 })();
